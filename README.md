@@ -46,7 +46,7 @@ Installation et lancement
 > **Important :** Cloner dans un dossier très court sans espaces (`C:\fab`), sinon la compilation C++ peut échouer.
 
 ```powershell
-git clone <URL-du-depot> C:\fab
+git clone https://github.com/capitainekiwi88-glitch/findabird.git C:\fab
 cd C:\fab
 npm install
 ```
