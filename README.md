@@ -47,7 +47,7 @@ Installation et lancement
 
 ```powershell
 git clone https://github.com/capitainekiwi88-glitch/findabird.git C:\fab
-cd C:\fab
+cd C:\fab\findabird
 npm install
 ```
 *(Applique automatiquement les patchs ONNX via `postinstall`.)*
