@@ -25,7 +25,7 @@ Configuration unique (Windows & Android)
 2. **Dans Android Studio** (*Settings → Languages & Frameworks → Android SDK → SDK Tools*, cocher *Show Package Details*), installer :
    - `Android SDK Platform-Tools` & `Build-Tools`
    - `NDK (Side by side)`
-   - `CMake 3.31.6` (obligatoire pour gérer les chemins longs)
+   - `CMake 3.31.6` (obligatoire pour gérer les chemins longs) - version obligatoire
 3. **Variables d'environnement Windows (Utilisateur) :**
    - `ANDROID_HOME` = `C:\Users\<toi>\AppData\Local\Android\Sdk`
    - `JAVA_HOME` = `C:\Program Files\Android\Android Studio\jbr`
