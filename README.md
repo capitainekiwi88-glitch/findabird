@@ -9,7 +9,7 @@ Intelligence Artificielle entraînée.
 
 --------------------------------------------------
 
-En cours de développement ...
+En cours de développement ... 
 
 --------------------------------------------------
 
