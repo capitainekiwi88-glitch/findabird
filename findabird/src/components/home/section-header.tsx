@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/hooks/use-color-scheme';
 
-type Props = { title: string; subtitle?: string; onSeeAll?: () => void };
+type Props = { title: string; subtitle?: string; onSeeAll?: () => void; seeAllLabel?: string };
 
-export function SectionHeader({ title, subtitle, onSeeAll }: Props) {
+export function SectionHeader({ title, subtitle, onSeeAll, seeAllLabel = 'Tout voir' }: Props) {
   const colors = useColors();
   return (
     <View style={styles.row}>
@@ -15,7 +15,7 @@ export function SectionHeader({ title, subtitle, onSeeAll }: Props) {
       </View>
       {onSeeAll && (
         <Pressable onPress={onSeeAll} hitSlop={8}>
-          <Text style={[styles.link, { color: colors.primary }]}>Tout voir</Text>
+          <Text style={[styles.link, { color: colors.primary }]}>{seeAllLabel}</Text>
         </Pressable>
       )}
     </View>
