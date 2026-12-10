@@ -1,4 +1,4 @@
-  Find AI Bird (Made with [Expo](https://docs.expo.dev/))
+Find AI Bird (Made with [Expo](https://docs.expo.dev/))
 --------------------------------------------------
   Projet SAE 5.01
      IUT Metz
@@ -13,7 +13,7 @@ En cours de développement ...
 
 --------------------------------------------------
 
-Dernier rapport* : 03/12/2026
+Dernier rapport* : 11/12/2026
 
 * ./rapports/rapport_******
 
@@ -94,35 +94,22 @@ npx expo start --dev-client
 
 Fonctionnement
 
-- **Identifier** : photo (caméra ou galerie) → l'IA tourne **sur le téléphone** (Birder exporté en ONNX, aucun serveur) → les 3 espèces les plus probables.
-- **Carte** : carte interactive (Leaflet dans une WebView), **connexion Internet nécessaire**. Les observations affichées sont pour l'instant des données de test (`src/app/carte.tsx`).
+- **Identifier** : photo (caméra ou galerie) → l'IA tourne **sur le téléphone** (Birder exporté en ONNX, aucun serveur) → les 3 espèces les plus probables, avec leur nom français. Un bouton permet de les ajouter au carnet.
+- **Carte** : carte interactive (Leaflet dans une WebView), **connexion Internet nécessaire**. Les observations affichées sont pour l'instant des données de test (`src/app/(tabs)/carte.tsx`).
+- **Profil** et **Réglages** : statistiques, badges, défi de la semaine, export du carnet. Les données sont enregistrées sur le téléphone puis envoyées à Supabase (voir [docs/TECHNIQUE.md](docs/TECHNIQUE.md)).
 - `plugins/withOnnxruntimePackage.js` enregistre le module natif ONNX à chaque `prebuild` (obligatoire).
 - `patches/` contient les correctifs de `onnxruntime-react-native` (Gradle 9), appliqués par `npm install`.
 
 ---
 
-Dépannage
-
-| Erreur | Solution |
-|---|---|
-| `adb` introuvable | `platform-tools` absent du `Path` (étape 3), ou appeler `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices` |
-| `Le chemin d'accès spécifié est introuvable` | `ANDROID_HOME` pointe vers `...\platform-tools` au lieu de `...\Sdk` |
-| `JAVA_HOME is not set` | Définir `JAVA_HOME` (étape 3) puis rouvrir le terminal |
-| `[CXX1300] CMake '3.31.6' was not found` | Installer CMake 3.31.6 dans le SDK Manager, vérifier avec `dir $env:ANDROID_HOME\cmake` |
-| `ninja: error: mkdir ... No such file or directory` | Chemin trop long : cloner dans `C:\fab`, chemins longs activés + PC redémarré, puis supprimer `android\app\.cxx` et `android\app\build` |
-| `Could not get unknown property 'VersionNumber'` | Patch ONNX non appliqué : relancer `npm install` (le dossier `patches/` doit exister) |
-| `Cannot read property 'install' of null` | Module natif non enregistré : vérifier `plugins/withOnnxruntimePackage.js` dans `app.json`, puis `npx expo prebuild --clean --platform android` et recompiler |
-| `Unable to resolve module ../../assets/labels.json` | Modèle non généré : voir « Génération du modèle d'IA » |
-| `unauthorized` dans `adb devices` | Accepter la fenêtre de débogage USB sur le téléphone |
-| Chargement infini, rien dans le terminal | Antivirus / pare-feu, ou PC et téléphone sur deux Wi-Fi différents (essayer `--tunnel`) |
-
----
-
 Pour les développeurs
 
-Le `.gitignore` doit exclure : `node_modules/`, `android/`, `ios/`, `.expo/`, `/models/`, `/assets_out/`, `/assets/bird.onnx`, `/assets/labels.json`, `/assets/model_config.json`.
-Le dépôt doit contenir : `export_assets.py`, `plugins/`, `patches/`, `metro.config.js`, `app.json` (plugins `onnxruntime-react-native`, `./plugins/withOnnxruntimePackage`, `expo-camera`, `expo-location`) et `package.json` avec `"postinstall": "patch-package"`.
+Le `.gitignore` doit exclure : `node_modules/`, `android/`, `ios/`, `.expo/`, `/models/`, `/noms_birdnet/`, `/assets_out/`, `/assets/bird.onnx`, `/assets/labels.json`, `/assets/model_config.json`, `.env*.local`.
+Le dépôt doit contenir : `export_assets.py`, `plugins/`, `patches/`, `metro.config.js`, `app.json` (plugins `onnxruntime-react-native`, `./plugins/withOnnxruntimePackage`, `expo-camera`, `expo-location`, `expo-sqlite`, `expo-sharing`) et `package.json` avec `"postinstall": "patch-package"`.
+
+Supabase, `.env.local`, catalogue des oiseaux, éléments provisoires : voir [docs/TECHNIQUE.md](docs/TECHNIQUE.md).
 
 Pour un APK autonome (sans PC) : `cd android` puis `.\gradlew assembleRelease` → `android\app\build\outputs\apk\release\app-release.apk`.
 
 > **Licences :** les poids préentraînés de Birder viennent en partie d'ImageNet (usage non commercial). OK pour un projet d'école, à vérifier avant tout usage commercial.
+> Les noms français des oiseaux viennent des listes publiques de [BirdNET](https://github.com/birdnet-team/BirdNET-Analyzer) (Cornell Lab of Ornithology et Chemnitz University of Technology).
