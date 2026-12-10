@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier couleurs · Find AI Bird</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px; font: 15px/1.45 system-ui, "Segoe UI", sans-serif; color: #151B33; background: #ECF0F5; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  h2 { margin: 22px 0 8px; font-size: 15px; }
+  p { margin: 0 0 18px; color: #5B647D; max-width: 70ch; }
+  code { font: 13px ui-monospace, Consolas, monospace; background: #fff; padding: 1px 5px; border-radius: 5px; }
+  main { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .carte { background: #fff; border-radius: 20px; padding: 20px; }
+  .apercu { width: 380px; text-align: center; }
+  #grand path, #grand circle { cursor: pointer; }
+  #grand path:hover { opacity: 0.8; }
+  .petits { display: flex; gap: 12px; justify-content: center; align-items: center; margin-top: 12px; }
+  .tuile { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; }
+  .aide { margin: 14px 0 0; font-size: 13px; }
+  .reglages { flex: 1; min-width: 380px; max-width: 520px; }
+  select, textarea, button, input[type=text] { font: inherit; color: inherit; }
+  select { width: 100%; padding: 8px 10px; border: 1px solid #C9D0DE; border-radius: 10px; background: #fff; }
+  .ligne { display: flex; align-items: center; gap: 12px; padding: 5px 0; border-top: 1px solid #ECF0F5; }
+  .ligne:first-child { border-top: 0; }
+  .ligne label { flex: 1; font-weight: 600; }
+  input[type=color] { width: 44px; height: 32px; padding: 0; border: 1px solid #C9D0DE; border-radius: 8px; background: #fff; cursor: pointer; }
+  input[type=text] { width: 92px; padding: 5px 8px; border: 1px solid #C9D0DE; border-radius: 8px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  input[type=text].faux { border-color: #C8323C; background: #FDECEC; }
+  textarea { width: 100%; height: 92px; padding: 10px; border: 1px solid #C9D0DE; border-radius: 10px; font: 12.5px/1.4 ui-monospace, Consolas, monospace; resize: vertical; }
+  button { padding: 9px 16px; border: 0; border-radius: 10px; background: #2957D5; color: #fff; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  button.discret { background: #E3E8F1; color: #151B33; }
+  #message { margin-left: 10px; font-size: 13px; color: #2E7D32; }
+</style>
+</head>
+<body>
+<h1>Atelier couleurs</h1>
+<p>Choisis les douze couleurs d’une espèce, puis colle la ligne obtenue dans <code>assets/data/oiseaux.json</code>,
+à la place de <code>"couleurs_oiseau": null</code>. Cette page fonctionne sans Internet et n’enregistre rien.</p>
+<main>
+  <section class="carte apercu">
+    <svg id="grand" width="320" height="320" viewBox="4 15 166 166"></svg>
+    <div class="petits">
+      <div class="tuile" style="background:#F4D03F"><svg class="petit" width="48" height="48" viewBox="4 15 166 166"></svg></div>
+      <div class="tuile" style="background:#ECF0F5"><svg class="petit" width="48" height="48" viewBox="4 15 166 166"></svg></div>
+      <div class="tuile" style="background:#151B33"><svg class="petit" width="48" height="48" viewBox="4 15 166 166"></svg></div>
+      <svg class="petit" width="28" height="28" viewBox="4 15 166 166"></svg>
+    </div>
+    <p class="aide">Clique sur une partie de l’oiseau pour changer sa couleur.</p>
+  </section>
+  <section class="carte reglages">
+    <h2 style="margin-top:0">Partir de</h2>
+    <select id="depart"></select>
+    <h2>Les douze parties</h2>
+    <div id="lignes"></div>
+    <h2>À coller dans oiseaux.json</h2>
+    <textarea id="sortie" readonly></textarea>
+    <button id="copier">Copier</button><span id="message"></span>
+    <h2>Reprendre des couleurs existantes</h2>
+    <textarea id="entree" placeholder='Colle ici une ligne de oiseaux.json, ou seulement {"calotte": "#2957D5", …}'></textarea>
+    <button id="charger" class="discret">Charger ces couleurs</button>
+  </section>
+</main>
+<script>
+const FORMES = [{"part":"dos","d":"M46.5 46.8C45 49 43.7 50.8 43.5 51C42.9 51.6 40 55.4 37.7 59C33.4 65.6 28 77.7 28 80.9C28 81.5 27.8 82 27.6 82.2C25.9 83.2 25.9 113.2 27.6 114.3C27.8 114.5 28 115 28 115.7C28 117 29.8 122 31.7 126.2C33.4 129.8 33 132 30.4 134.7C30.2 135 30 135.5 30 135.8C30 137.2 31.3 136.4 33.2 133.8L35.2 131.2L35 125.8C35 118.3 36.6 110.8 39.6 105.2C40 104.7 40.6 103.3 41.2 102.3C43.7 97.6 56.6 86.2 61 84.8C62 84.4 62.5 81.3 61.5 80.8C61.3 80.7 61 80 60.9 79.4C60.7 78.8 60.2 76.9 59.8 75.2C58.6 71.1 58.6 59.9 59.8 55.8C61.4 50.2 61.4 50.3 58.8 49.1C57.5 48.4 55.1 46.8 53.5 45.4C49.6 42.3 49.5 42.3 46.5 46.8ZM71 143.7C70 144.5 67.8 146.2 66.1 147.5C61.9 150.6 62 150.8 68.5 153.2C69.8 153.7 71.2 154.3 71.8 154.5C72.7 154.9 73.7 155.2 77.2 155.8C78.8 156.2 78.8 155.8 77.3 152C76.6 150.3 75.7 147.4 75.2 145.5C74.2 141.4 73.7 141.2 71 143.7Z"},{"part":"queue","d":"M32.8 141.6C29.6 145.8 25.4 151.4 23.2 154.2C18.6 160.2 18.6 159.8 23.9 162.3C30.2 165.3 28.4 166.2 42 153.4C45.5 150.2 48.9 147.1 49.6 146.5C51.5 145 51.4 143.9 48.9 141.9C47.7 140.9 45.3 138.8 43.5 137.1C39.1 133 39.5 132.8 32.8 141.6Z"},{"part":"aile","d":"M77.8 104C75.8 105.1 68.7 107.7 65 108.5C63.2 109 59 109.2 52.6 109.2C46.9 109.2 42.9 109.5 42.5 109.8C41.4 111 40 117 39.6 122L39.4 127.2L41 128.7C55.8 141.6 57.5 143.4 57.1 145.7C56.8 147.9 57.5 148.1 60.2 146.2C71.8 138.3 78 130.7 81.5 119.8C82.5 116.8 82.3 107.3 81.3 104.8C80.4 102.8 80 102.7 77.8 104Z"},{"part":"epaule","d":"M62.8 88.7C53.4 94.3 44.5 102.8 46.2 104.4C46.9 105 57.6 105.1 60.8 104.5C66.3 103.4 68.8 102.8 69.2 102.4C69.5 102.2 70 102 70.5 102C74.9 102 75.2 99.7 71.3 95.8C69.6 94.2 67.4 91.7 66.5 90.4C64.7 87.9 64.3 87.7 62.8 88.7Z"},{"part":"ventre","d":"M137.6 85.2C134.7 91.5 126.8 99.2 119.7 102.8C112.9 106.2 108.7 107.1 100.5 107.1C94.2 107.1 92.9 106.9 87 105.2C86 104.8 85.9 105 86.2 106.3C87.5 112.2 86.8 119 84.2 125.2C83.2 127.9 81.8 130.8 81.5 131C77 135.2 77.3 142 82.6 153.6L84.2 157L89.6 157C94.8 157 96.6 156.8 102.5 155.2C104 154.8 106 154.2 106.8 154.1C110 153.2 116.8 149.8 121.2 146.8C137.9 135.6 145.7 113.5 139.9 93.2C139.1 90 138.8 87.7 139.4 87.3C139.8 87.1 140 86 140 85C140 82.3 138.8 82.3 137.6 85.2Z"},{"part":"pattes","d":"M104.1 155.1L102.4 155.6L102.7 158.4C102.8 159.9 103 163.6 103.1 166.5L103.2 171.8L101.5 171.9C97.6 172.3 97.1 175.8 101 175.7C105.1 175.6 112.7 174.6 113.2 174.1C114.5 172.7 113 171 110.5 171L108.2 171L107.8 167.1C107 155.6 106.8 154.5 106.3 154.6C106 154.6 105 154.8 104.1 155.1ZM80.6 159.6C80.3 161.1 79.8 164.2 79.5 166.8C78.7 173.8 78.7 173.7 75.8 174C72.6 174.3 71.7 177.8 74.8 177.7C77 177.6 85.6 176.6 86.9 176.2C89.3 175.5 88.3 173.1 85.7 172.9C83.8 172.8 83.3 172.6 83.4 172C83.8 170.6 84.6 163.7 84.8 160.3L85.1 157L83.1 157L81 157L80.6 159.6Z"},{"part":"collier","d":"M63 65.6C63 85.9 80.2 103 100.5 103C106.2 103 113.2 101.2 117.5 98.9C118.5 98.3 119.7 97.6 120.2 97.3C127.5 93.3 137 80.1 137 74.1C137 72.7 135.6 73.7 134.8 75.6C128.9 89.2 106.9 100 96.6 94.5C96 94.2 95.2 94 94.7 94C93.5 94 85.5 90 83.8 88.5C75.8 81.8 71.8 74.7 71 65.8L70.8 62.2L66.9 62.1L63 61.9L63 65.6Z"},{"part":"joue","d":"M75 64.1C75.2 81 96 95.3 112.2 89.8C122.3 86.4 132 76.5 132 69.7L132 68.2L127.9 67.8C125.6 67.7 121.6 67.2 119 67C116.4 66.8 111.9 66.3 109 66C102 65.3 94.7 64.6 89.2 63.9C86.8 63.7 82.5 63.3 79.9 63.2L75 62.9L75 64.1Z"},{"part":"calotte","d":"M92.9 19.2C92.8 19.4 91 19.8 89.2 19.9C85.7 20.4 80.2 21.7 78.2 22.6C77.5 22.8 76.5 23.2 75.9 23.4C67.5 26.7 53.5 36.3 53.5 38.8C53.5 41.8 61.2 45.8 67.5 46.2C74 46.6 87 47.4 96.5 48C112.4 49.1 115.8 49.2 117.8 48.5C124.7 46.2 133 40.9 133 38.8C133 35.3 123.4 26.6 115.8 23.1C110.1 20.4 94.3 17.8 92.9 19.2Z"},{"part":"bandeau","d":"M66 51.6C66 52 65.8 53.3 65.7 54.6L65.4 56.8L67.5 57.2C68.8 57.4 71.8 57.8 74.4 58.1C76.9 58.3 81.2 58.8 83.9 59C89.2 59.6 96.5 60.3 103 61C105.3 61.2 108.8 61.6 110.7 61.8C114 62.2 115.3 61.3 113.5 60.2C113 60 113 58.8 113.2 57L113.4 54.2L108.5 53.6C105.9 53.2 101.5 52.9 98.8 52.8C96 52.6 90.5 52.2 86.5 51.9C70 50.9 66 50.8 66 51.6ZM122.6 56.2C123 57.9 122.2 60.6 121.2 61.2C120.8 61.3 120.5 61.8 120.5 62.2C120.5 62.8 121.4 63 132.2 63.8L136.1 64.2L135.9 60.2L135.8 56.2L132.8 55.9C131.1 55.8 128.1 55.4 126 55.2L122.3 54.8L122.6 56.2Z"},{"part":"bec","d":"M140.8 60.1C141.3 72.4 141.3 72.4 144.6 70.2C145.6 69.6 146.6 69 146.8 69C146.9 69 148.7 67.9 150.7 66.6C152.7 65.2 154.7 64.1 155.2 63.8C155.6 63.7 156 63.2 156 62.8C156 62.4 155.6 62 155.2 61.8C154.7 61.7 153.6 61.1 152.8 60.7C147.4 57.4 144.9 56 144.6 56C144.4 56 143.7 55.6 143 55C140.7 53.2 140.5 53.5 140.8 60.1Z"}];
+const OEIL = {"cx":117.5,"cy":57.2,"r":2.6};
+const DEFAUT = {"calotte":"#AEB6C9","bandeau":"#8D97AE","oeil":"#FFFFFF","joue":"#EEF1F6","collier":"#8D97AE","bec":"#8D97AE","dos":"#C5CBDA","epaule":"#AEB6C9","aile":"#AEB6C9","queue":"#AEB6C9","ventre":"#DDE2EC","pattes":"#AEB6C9"};
+const ESPECES = [{"nom":"Chardonneret élégant","couleurs":{"calotte":"#151B33","bandeau":"#D13B45","oeil":"#FFFFFF","joue":"#FFFFFF","collier":"#151B33","bec":"#E8DBCB","dos":"#B38A60","epaule":"#F1C71D","aile":"#1F212A","queue":"#1F212A","ventre":"#D8B48A","pattes":"#B6A699"}},{"nom":"Loriot d'Europe","couleurs":{"calotte":"#F1C62A","bandeau":"#1B1F26","oeil":"#FFFFFF","joue":"#F5D03A","collier":"#F5D03A","bec":"#C8626A","dos":"#F1C62A","epaule":"#1B1F26","aile":"#1B1F26","queue":"#1B1F26","ventre":"#F5D03A","pattes":"#6F6A73"}},{"nom":"Martin-pêcheur d'Europe","couleurs":{"calotte":"#1B8CB8","bandeau":"#E47934","oeil":"#151B33","joue":"#E47934","collier":"#1B8CB8","bec":"#151B33","dos":"#2EB3C8","epaule":"#1A7EA0","aile":"#1A7EA0","queue":"#1B5E8B","ventre":"#E47934","pattes":"#DF564A"}},{"nom":"Merle noir","couleurs":{"calotte":"#181B21","bandeau":"#21252E","oeil":"#F1A83B","joue":"#21252E","collier":"#1D2029","bec":"#F1A83B","dos":"#252933","epaule":"#333845","aile":"#333845","queue":"#1A1C24","ventre":"#1D2029","pattes":"#3A3F4A"}},{"nom":"Mésange azurée","couleurs":{"calotte":"#D6E2F1","bandeau":"#6E86AE","oeil":"#151B33","joue":"#FFFFFF","collier":"#B9C7DE","bec":"#3D4556","dos":"#C6D1E3","epaule":"#8FAEDE","aile":"#8FAEDE","queue":"#8FAEDE","ventre":"#FFFFFF","pattes":"#8E97AB"}},{"nom":"Mésange bleue","couleurs":{"calotte":"#2957D5","bandeau":"#151B33","oeil":"#FFFFFF","joue":"#FFFFFF","collier":"#151B33","bec":"#151B33","dos":"#8AA24E","epaule":"#2957D5","aile":"#2957D5","queue":"#2957D5","ventre":"#F4D03F","pattes":"#6F7EA0"}},{"nom":"Mésange charbonnière","couleurs":{"calotte":"#151B33","bandeau":"#FFFFFF","oeil":"#151B33","joue":"#FFFFFF","collier":"#151B33","bec":"#151B33","dos":"#7D9945","epaule":"#6F86A6","aile":"#6F86A6","queue":"#5D7391","ventre":"#F1CB2E","pattes":"#6F7EA0"}},{"nom":"Moineau domestique","couleurs":{"calotte":"#8B949D","bandeau":"#DDDFDA","oeil":"#151B33","joue":"#DDDFDA","collier":"#8A593C","bec":"#2D2E36","dos":"#A67B53","epaule":"#8E6444","aile":"#8E6444","queue":"#6E5948","ventre":"#C2C6C2","pattes":"#B99179"}},{"nom":"Pinson des arbres","couleurs":{"calotte":"#7C93B0","bandeau":"#DE9C83","oeil":"#151B33","joue":"#DE9C83","collier":"#DE9C83","bec":"#8B99AE","dos":"#9C6A4E","epaule":"#2A2E37","aile":"#2A2E37","queue":"#3A3F48","ventre":"#DE9C83","pattes":"#B08F86"}},{"nom":"Rougegorge familier","couleurs":{"calotte":"#8F7D5B","bandeau":"#E7753A","oeil":"#151B33","joue":"#E7753A","collier":"#99AABF","bec":"#2A2A2F","dos":"#8F7D5B","epaule":"#7D6A4B","aile":"#7D6A4B","queue":"#7D6A4B","ventre":"#E7753A","pattes":"#8A796A"}}];
+const LIBELLES = {"calotte":"Calotte (dessus de la tête)","bandeau":"Bandeau (trait sur l’œil)","oeil":"Œil","joue":"Joue","collier":"Collier (tour de la joue)","bec":"Bec","dos":"Dos","epaule":"Épaule (haut de l’aile)","aile":"Aile","queue":"Queue","ventre":"Ventre","pattes":"Pattes"};
+const PARTIES = Object.keys(LIBELLES); // l'ordre des clés dans le fichier JSON
+
+let couleurs = { ...DEFAUT };
+
+function dessin(cliquable) {
+  const attribut = (partie) => (cliquable ? ' data-partie="' + partie + '"' : '');
+  const formes = FORMES.map((f) => '<path d="' + f.d + '" fill="' + couleurs[f.part] + '"' + attribut(f.part) + '/>');
+  const oeil = '<circle cx="' + OEIL.cx + '" cy="' + OEIL.cy + '" r="' + OEIL.r + '" fill="' + couleurs.oeil + '"' + attribut('oeil') + '/>';
+  return formes.join('') + oeil;
+}
+
+function afficher() {
+  document.getElementById('grand').innerHTML = dessin(true);
+  document.querySelectorAll('.petit').forEach((svg) => { svg.innerHTML = dessin(false); });
+  for (const partie of PARTIES) {
+    document.getElementById('c-' + partie).value = couleurs[partie].toLowerCase();
+    const texte = document.getElementById('t-' + partie);
+    if (document.activeElement !== texte) texte.value = couleurs[partie];
+    texte.classList.remove('faux');
+  }
+  const valeurs = PARTIES.map((partie) => '"' + partie + '": "' + couleurs[partie] + '"').join(', ');
+  document.getElementById('sortie').value = '"couleurs_oiseau": {' + valeurs + '}';
+}
+
+function changer(partie, valeur) {
+  couleurs[partie] = valeur.toUpperCase();
+  afficher();
+}
+
+// Les douze lignes : un sélecteur de couleur, un libellé, le code de la couleur.
+document.getElementById('lignes').innerHTML = PARTIES.map((partie) =>
+  '<div class="ligne"><input type="color" id="c-' + partie + '"><label for="c-' + partie + '">' + LIBELLES[partie] +
+  '</label><input type="text" id="t-' + partie + '" maxlength="7" spellcheck="false"></div>').join('');
+for (const partie of PARTIES) {
+  document.getElementById('c-' + partie).addEventListener('input', (e) => changer(partie, e.target.value));
+  document.getElementById('t-' + partie).addEventListener('input', (e) => {
+    const correct = /^#[0-9a-fA-F]{6}$/.test(e.target.value);
+    e.target.classList.toggle('faux', !correct);
+    if (correct) changer(partie, e.target.value);
+  });
+}
+
+// Un clic sur le grand oiseau ouvre le sélecteur de la partie touchée.
+document.getElementById('grand').addEventListener('click', (e) => {
+  const partie = e.target.getAttribute('data-partie');
+  if (partie) document.getElementById('c-' + partie).click();
+});
+
+// « Partir de » : l'oiseau gris, ou une espèce déjà coloriée.
+const depart = document.getElementById('depart');
+depart.innerHTML = '<option value="">Oiseau gris (aucune couleur)</option>' +
+  ESPECES.map((espece, i) => '<option value="' + i + '">' + espece.nom + '</option>').join('');
+depart.addEventListener('change', () => {
+  couleurs = { ...DEFAUT, ...(depart.value === '' ? {} : ESPECES[Number(depart.value)].couleurs) };
+  afficher();
+});
+
+document.getElementById('copier').addEventListener('click', async () => {
+  const sortie = document.getElementById('sortie');
+  try {
+    await navigator.clipboard.writeText(sortie.value);
+  } catch {
+    sortie.select();
+    document.execCommand('copy'); // solution de secours quand la page est ouverte depuis un fichier
+  }
+  document.getElementById('message').textContent = 'Copié !';
+  setTimeout(() => { document.getElementById('message').textContent = ''; }, 1500);
+});
+
+document.getElementById('charger').addEventListener('click', () => {
+  const message = document.getElementById('message');
+  try {
+    // On prend le premier objet { … } sans accolade à l'intérieur : c'est celui des couleurs.
+    const objet = JSON.parse(document.getElementById('entree').value.match(/\{[^{}]*\}/)[0]);
+    const lues = {};
+    for (const partie of PARTIES) {
+      if (/^#[0-9a-fA-F]{6}$/.test(objet[partie] || '')) lues[partie] = objet[partie].toUpperCase();
+    }
+    if (Object.keys(lues).length === 0) throw new Error('aucune couleur');
+    couleurs = { ...DEFAUT, ...lues };
+    afficher();
+    message.textContent = Object.keys(lues).length + ' couleurs chargées';
+  } catch {
+    message.textContent = 'Texte non reconnu';
+  }
+  setTimeout(() => { message.textContent = ''; }, 2500);
+});
+
+afficher();
+</script>
+</body>
+</html>
