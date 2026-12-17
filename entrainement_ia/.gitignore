@@ -1,0 +1,19 @@
+# Fichiers lourds ou régénérables par les étapes 1 à 6 (voir README.md)
+/data/
+/models/
+/results/
+/runs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+
+# Conserver les résultats versionnés même si un .gitignore parent ignore *.onnx
+!resultats/
+!resultats/app/
+!resultats/app/bird.onnx
+!resultats/app/labels.json
+!resultats/app/model_config.json
