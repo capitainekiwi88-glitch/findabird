@@ -2,8 +2,9 @@
 
 La lecture et les métriques de base (premier choix, top 3) viennent de la
 classe Results de Birder (doc : tools/results.md). On y ajoute seulement :
-- la restriction du modèle européen à nos espèces (comparaison du rapport 10),
-- le détail par espèce et les confusions les plus fréquentes,
+- la fusion des classes qui désignent la même espèce (« Feral pigeon » et « Rock pigeon »),
+- le tri des photos par groupe (espèces de Metz, autres oiseaux, photos sans oiseau),
+- le détail par espèce, les confusions les plus fréquentes et le test de McNemar,
 - le choix de la meilleure époque.
 """
 
@@ -29,36 +30,42 @@ def charger(fichier: Path) -> Results:
     return Results.load(str(fichier))
 
 
-def restreindre(resultats: Results, classes: list[str], equivalents: dict[str, str] | None = None) -> Results:
-    """Ne garde que les sorties de nos espèces : le modèle européen « filtré » du rapport 10.
+def fusionner_equivalents(resultats: Results, equivalents: dict[str, str]) -> Results:
+    """Une seule classe par espèce.
 
-    `equivalents` ajoute d'abord la probabilité des classes qui désignent la même espèce qu'une
-    des nôtres (« Feral pigeon » -> « Rock pigeon »). Les probabilités sont ensuite renormalisées.
+    Le modèle européen a deux classes pour le pigeon biset : « Rock pigeon » et « Feral pigeon »
+    (Columba livia domestica est un Columba livia). Avec `equivalents` = {"Feral pigeon": "Rock pigeon"},
+    on additionne leurs probabilités, on retire la colonne « Feral pigeon », et une photo rangée
+    sous « Feral pigeon » compte comme « Rock pigeon ». Les deux modèles comparés passent par là.
     """
     if settings.NO_LABEL in resultats.labels:
         raise ValueError("certaines photos sont rangées sous un nom qui n'est pas une classe du modèle")
-    manquantes = [classe for classe in classes if classe not in resultats.label_names]
-    if manquantes:
-        raise ValueError(f"espèces absentes du modèle : {manquantes}")
-
+    noms = list(resultats.label_names)
     sorties = resultats.output.copy()
-    for autre, cible in (equivalents or {}).items():
-        if autre in resultats.label_names:
-            sorties[:, resultats.label_names.index(cible)] += sorties[:, resultats.label_names.index(autre)]
-    colonnes = [resultats.label_names.index(classe) for classe in classes]
-    sorties = sorties[:, colonnes]
-    sorties = sorties / sorties.sum(axis=1, keepdims=True)
-    labels = [classes.index(resultats.label_names[label]) for label in resultats.labels]
+    for autre, cible in equivalents.items():
+        if autre in noms and cible in noms:
+            sorties[:, noms.index(cible)] += sorties[:, noms.index(autre)]
+    gardees = [indice for indice, nom in enumerate(noms) if nom not in equivalents]
+    classes = [noms[indice] for indice in gardees]
+    labels = [classes.index(equivalents.get(noms[label], noms[label])) for label in resultats.labels]
     echantillons = resultats.to_dataframe()["sample"].to_list()
-    return Results(echantillons, labels, classes, sorties)
+    return Results(echantillons, labels, classes, sorties[:, gardees])
 
 
-def resumer(resultats: Results) -> dict:
-    """Premier choix, top 3, détail par espèce et confusions les plus fréquentes."""
+def sous_ensemble(resultats: Results, classes: set[str]) -> Results:
+    """Seulement les photos dont la vraie espèce est dans `classes` (le modèle garde toutes ses sorties)."""
+    noms = list(resultats.label_names)
+    masque = np.array([noms[label] in classes for label in resultats.labels], dtype=bool)
+    echantillons = [s for s, garde in zip(resultats.to_dataframe()["sample"].to_list(), masque, strict=True) if garde]
+    return Results(echantillons, resultats.labels[masque].tolist(), noms, resultats.output[masque])
+
+
+def resumer(resultats: Results, detail_par_espece: bool = True) -> dict:
+    """Premier choix, top 3, détail par espèce (si demandé) et confusions les plus fréquentes."""
     labels, predictions, noms = resultats.labels, resultats.predictions, resultats.label_names
 
     par_espece = {}
-    for indice, nom in enumerate(noms):
+    for indice, nom in enumerate(noms if detail_par_espece else []):
         masque = labels == indice
         if masque.any():
             par_espece[nom] = {"photos": int(masque.sum()), "top1": float(np.mean(predictions[masque] == indice))}
@@ -101,20 +108,31 @@ def meilleure_epoque(scores_validation: dict[int, dict]) -> int:
 Predicteur = Callable[[Path], list[tuple[str, float]]]  # photo -> [(espèce, score), ...] du plus probable au moins
 
 
-def scores_dossier(predire: Predicteur, dossier: Path) -> dict:
-    """Premier choix et top 3 sur un dossier rangé par espèce (data/<lot>/<espèce>/<photo>)."""
-    photos = sorted(dossier.glob("*/*"))
+def photos_du_dossier(dossier: Path, especes: set[str] | None = None) -> list[Path]:
+    """Photos d'un dossier rangé par espèce (data/<lot>/<espèce>/<photo>), éventuellement de certaines espèces."""
+    return [photo for photo in sorted(dossier.glob("*/*")) if especes is None or photo.parent.name in especes]
+
+
+def scores_dossier(
+    predire: Predicteur, dossier: Path, especes: set[str] | None = None, equivalents: dict[str, str] | None = None
+) -> dict:
+    """Premier choix et top 3 sur un dossier rangé par espèce (data/<lot>/<espèce>/<photo>).
+
+    `equivalents` : classes qui désignent la même espèce (« Feral pigeon » compte comme « Rock pigeon »).
+    """
+    meme = (equivalents or {}).get
+    photos = photos_du_dossier(dossier, especes)
     top1 = top3 = 0
     for photo in photos:
-        espece = photo.parent.name
-        propositions = [nom for nom, _ in predire(photo)]
+        espece = meme(photo.parent.name, photo.parent.name)
+        propositions = [meme(nom, nom) for nom, _ in predire(photo)]
         top1 += propositions[:1] == [espece]
         top3 += espece in propositions[:3]
     total = max(len(photos), 1)
     return {"photos": len(photos), "top1": top1 / total, "top3": top3 / total}
 
 
-def part_sure(predire: Predicteur, dossier: Path, seuil: float) -> dict:
+def part_sure(predire: Predicteur, dossier: Path, seuil: float, especes: set[str] | None = None) -> dict:
     """Part des photos dont la première proposition atteint le seuil où l'appli ne doute plus."""
-    scores = [predire(photo)[0][1] for photo in sorted(dossier.glob("*/*"))]
+    scores = [predire(photo)[0][1] for photo in photos_du_dossier(dossier, especes)]
     return {"photos": len(scores), "seuil": seuil, "part_sure": sum(s >= seuil for s in scores) / max(len(scores), 1)}

@@ -10,8 +10,10 @@ from pathlib import Path
 # --- Dossiers et fichiers ---------------------------------------------------
 DOSSIER = Path(__file__).resolve().parent  # dossier entrainement_ia/
 
+# Les 707 classes du modèle européen (706 oiseaux + « Unknown »), avec nom scientifique et français
+FICHIER_CATALOGUE = DOSSIER / "config" / "catalogue.csv"
+# Les 20 espèces de Metz (rapport 10) sur lesquelles on veut améliorer le modèle
 FICHIER_ESPECES = DOSSIER / "config" / "especes.csv"
-FICHIER_HORS_CATALOGUE = DOSSIER / "config" / "hors_catalogue.csv"
 
 # Non versionnés (voir .gitignore) : photos, jeux d'images, poids du modèle.
 DOSSIER_DATA = DOSSIER / "data"  # Birder lit data/training, data/validation...
@@ -36,9 +38,11 @@ EUROPE_PLACE_ID = 97391  # identifiant du lieu « Europe » sur iNaturalist
 LICENCES = ("cc0", "cc-by", "cc-by-nc")  # licences Creative Commons acceptées, auteur conservé
 TAILLE_PHOTO = "medium"  # 500 px de côté maximum, suffisant pour du 256 x 256
 
-PHOTOS_EUROPE_PAR_ESPECE = 150  # apprentissage + validation + test
-PHOTOS_METZ_PAR_ESPECE = 30  # lot « terrain messin », jamais appris
-PHOTOS_HORS_CATALOGUE_PAR_ESPECE = 20  # espèces non apprises (test de l'appli)
+PHOTOS_EUROPE_PAR_ESPECE = 150  # espèces de Metz : apprentissage + validation + test
+PHOTOS_METZ_PAR_ESPECE = 30  # espèces de Metz : lot « terrain messin », jamais appris
+PHOTOS_REVISION_PAR_ESPECE = 30  # les 686 autres oiseaux, pour que le modèle ne les oublie pas
+PHOTOS_SANS_OISEAU = 150  # classe « Unknown » : insectes, mammifères, plantes...
+LABEL_SANS_OISEAU = "Unknown"  # nom de cette classe dans le modèle européen
 MAX_OBSERVATIONS_PAR_OBSERVATEUR = 3  # par espèce et par zone, pour varier les photographes
 
 PAUSE_API_S = 1.0  # iNaturalist demande au plus 60 requêtes par minute
@@ -53,9 +57,9 @@ GRAINE = 2026  # même graine = même répartition et même entraînement
 RESEAU = "regnet_y_1_6g"
 TAG = "eu-common"  # poids de départ : regnet_y_1_6g_eu-common
 TAILLE_IMAGE = 256
-EPOQUES = 10
+EPOQUES = 5  # la tête de départ sait déjà presque tout : quelques passages suffisent
 TAILLE_PAQUET = 32  # photos traitées ensemble à chaque correction (« batch »)
-TAUX_APPRENTISSAGE = 0.025  # recette Birder : 0.1 pour des paquets de 128 par carte, divisé par 4
+TAUX_APPRENTISSAGE = 0.01  # plus faible que pour une tête neuve : on ajuste une tête déjà apprise
 LISSAGE_ETIQUETTES = 0.1
 NIVEAU_AUGMENTATION = 2
 

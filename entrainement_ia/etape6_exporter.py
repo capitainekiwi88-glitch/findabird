@@ -15,7 +15,7 @@ from birder.common import fs_ops
 
 import parametres as P
 from fab_ia.commandes import commande_conversion_onnx, lancer
-from fab_ia.especes import lire_especes
+from fab_ia.especes import equivalences, lire_especes
 from fab_ia.evaluation import part_sure, scores_dossier
 from fab_ia.export_app import contenu_config, contenu_labels, ecrire_fichiers_app
 from fab_ia.modele_app import ModeleApp
@@ -41,15 +41,21 @@ def main() -> None:
     print(f"Fichiers de l'appli : {P.DOSSIER_EXPORT_APP}")
 
     # 2. Vérification avec bird.onnx et une copie Python du prétraitement de l'appli
+    especes = lire_especes(P.FICHIER_ESPECES)
+    equivalents = equivalences(especes)
+    metz = {espece.label_modele for espece in especes}
+    autres = {espece.label_modele for espece in lire_especes(P.FICHIER_CATALOGUE)} - metz - {P.LABEL_SANS_OISEAU}
     modele = ModeleApp(P.DOSSIER_EXPORT_APP)
+    test, terrain = P.DOSSIER_DATA / "testing", P.DOSSIER_DATA / "terrain"
     evaluation["app"] = {
-        "test_europeen": scores_dossier(modele.predire, P.DOSSIER_DATA / "testing"),
-        "terrain_messin": scores_dossier(modele.predire, P.DOSSIER_DATA / "terrain"),
-        "hors_catalogue": part_sure(modele.predire, P.DOSSIER_DATA / "hors_catalogue", P.SEUIL_CONFIANCE_APP),
+        "test_metz": scores_dossier(modele.predire, test, metz, equivalents),
+        "test_autres": scores_dossier(modele.predire, test, autres, equivalents),
+        "terrain_metz": scores_dossier(modele.predire, terrain, metz, equivalents),
+        # photos sans oiseau : part où l'appli afficherait un oiseau sans « Je ne suis pas sûr »
+        "sans_oiseau": part_sure(modele.predire, test, P.SEUIL_CONFIANCE_APP, {P.LABEL_SANS_OISEAU}),
         "taille_onnx_mo": (P.DOSSIER_EXPORT_APP / "bird.onnx").stat().st_size / 1e6,
     }
     P.EVALUATION_JSON.write_text(json.dumps(evaluation, ensure_ascii=False, indent=2), encoding="utf-8")
-    especes = lire_especes(P.FICHIER_ESPECES)
     ecrire_rapport(evaluation, {e.label_modele: e.nom_francais for e in especes}, P.EVALUATION_MD)
     print(json.dumps(evaluation["app"], ensure_ascii=False, indent=2))
 

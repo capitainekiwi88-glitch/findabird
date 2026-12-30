@@ -1,5 +1,3 @@
-import pytest
-
 from fab_ia.especes import Espece
 from fab_ia.inaturalist import API_TAXA, INaturalist, Zone, distance_km
 
@@ -72,9 +70,35 @@ def test_recherche_par_identifiant_exact():
 
 
 def test_espece_introuvable():
-    source, _ = fausse_source([])
-    with pytest.raises(ValueError):
-        source.identifiant("Avis inexistens")
+    source, appels = fausse_source([[observation(1)]])
+    assert source.taxon("Avis inexistens") is None
+    assert source.chercher(Espece("X", "Avis inexistens", "X"), Zone({}), 10, "revision") == []
+    assert appels == []  # aucune recherche d'observations pour une espèce introuvable
+
+
+def test_ancien_nom_scientifique():
+    # « Sylvia nana » est un ancien nom : iNaturalist renvoie l'espèce sous son nom actuel
+    def lire_json(url: str, parametres: dict) -> dict:
+        if url == API_TAXA:
+            return {"results": [{"id": 7, "name": "Curruca nana", "matched_term": "Sylvia nana"}]}
+        return {"results": [observation(1, taxon="Curruca nana")]}
+
+    source = INaturalist(METZ, 25, ("cc-by",), "medium", 3, pause_s=0, lire_json=lire_json)
+    fauvette = Espece("Asian desert warbler", "Sylvia nana", "Fauvette naine")
+    photos = source.chercher(fauvette, Zone({}), 5, "revision")
+    assert [p.espece for p in photos] == ["Asian desert warbler"]
+
+
+def test_classe_sans_oiseau():
+    # « Unknown » n'a pas de nom scientifique : on cherche d'autres êtres vivants, jamais un oiseau
+    papillon = observation(1, taxon="Vanessa atalanta")
+    papillon["taxon"]["iconic_taxon_name"] = "Insecta"
+    pie = observation(2, taxon="Pica pica")
+    pie["taxon"]["iconic_taxon_name"] = "Aves"
+    source, appels = fausse_source([[papillon, pie]])
+    photos = source.chercher(Espece("Unknown", "", "Pas d'oiseau"), Zone({}), 10, "sans_oiseau")
+    assert [p.observation_id for p in photos] == [1]
+    assert "Aves" not in appels[0]["iconic_taxa"] and "taxon_id" not in appels[0]
 
 
 def test_exclusion_de_metz_et_plafond_par_observateur():

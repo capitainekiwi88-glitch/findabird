@@ -1,8 +1,8 @@
-"""Étape 4 : réentraîner la dernière couche du modèle européen avec Birder.
+"""Étape 4 : réentraîner la dernière couche du modèle européen avec Birder, en gardant ses 707 classes.
 
 Entrées : data/training et data/validation
 Sortie  : models/regnet_y_1_6g_eu-common_<époque>.pt (une sauvegarde par époque)
-Durée   : environ 17 minutes sur un processeur à 4 cœurs, quelques minutes avec une carte graphique
+Durée   : environ 1 h 15 sur un processeur à 4 cœurs, beaucoup moins avec une carte graphique
 Lancer  : py etape4_entrainer.py
 
 Au premier lancement, Birder télécharge les poids européens de départ
@@ -21,6 +21,7 @@ from fab_ia.commandes import (
     epoques_sauvegardees,
     lancer,
 )
+from fab_ia.especes import lire_especes
 
 
 def main() -> None:
@@ -34,6 +35,16 @@ def main() -> None:
     if not poids_depart.exists():  # download-model s'arrête en erreur si le fichier existe déjà
         lancer(commande_telechargement_poids(P.RESEAU, P.TAG), P.DOSSIER)
     _, depart = fs_ops.load_model(torch.device("cpu"), P.RESEAU, path=poids_depart, tag=P.TAG, inference=True)
+
+    # Sans --reset-head, Birder exige exactement les classes du modèle : on le vérifie avec un message clair
+    classes_modele = set(depart.class_to_idx)
+    classes_catalogue = {espece.label_modele for espece in lire_especes(P.FICHIER_CATALOGUE)}
+    if classes_modele != classes_catalogue:
+        raise SystemExit(
+            "config/catalogue.csv ne correspond pas aux classes du modèle européen : "
+            f"absentes du catalogue {sorted(classes_modele - classes_catalogue)}, "
+            f"inconnues du modèle {sorted(classes_catalogue - classes_modele)}"
+        )
 
     reglages = ReglagesEntrainement(
         reseau=P.RESEAU,

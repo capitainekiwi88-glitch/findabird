@@ -2,9 +2,9 @@
 
 - Les photos de la zone de Metz forment le lot « terrain » : jamais apprises,
   elles mesurent le résultat dans la vraie zone d'utilisation.
-- Les photos d'espèces hors catalogue forment le lot « hors_catalogue ».
-- Les photos d'Europe sont partagées entre apprentissage (training), validation
-  et test, sortie par sortie : toutes les photos d'une même sortie (même
+- Toutes les autres photos (espèces de Metz prises ailleurs en Europe, révision des
+  autres oiseaux, photos sans oiseau) sont partagées entre apprentissage (training),
+  validation et test, sortie par sortie : toutes les photos d'une même sortie (même
   photographe, même jour) vont dans le même lot (rapport 10). Sinon le modèle
   pourrait être testé sur un oiseau qu'il a déjà vu sous un autre angle.
 
@@ -17,7 +17,7 @@ import hashlib
 
 from fab_ia.photos import Photo
 
-ENSEMBLES_FIXES = {"metz": "terrain", "hors_catalogue": "hors_catalogue"}
+ENSEMBLES_FIXES = {"metz": "terrain"}
 
 
 def repartir(photos: list[Photo], part_validation: float, part_test: float, graine: int) -> list[Photo]:

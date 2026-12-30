@@ -1,94 +1,102 @@
 # Résultats de l'entraînement
 
-Fichier produit par les étapes 5 et 6 le 2026-12-14 (ne pas modifier à la main).
+Fichier produit par les étapes 5 et 6 le 2026-12-29 (ne pas modifier à la main).
+
+Le nouveau modèle garde les 707 classes du modèle européen (706 oiseaux et « Unknown ») ; il est
+comparé au modèle européen d'origine sur les mêmes photos. « Feral pigeon » et « Rock pigeon »
+désignent la même espèce (pigeon biset) : leurs scores sont additionnés pour les deux modèles.
 
 ## Photos utilisées
 
 | Lot | Photos |
 |---|---:|
-| training | 2108 |
-| validation | 423 |
-| testing | 462 |
-| terrain | 309 |
-| hors_catalogue | 48 |
+| training | 13134 |
+| validation | 2909 |
+| testing | 2813 |
+| terrain | 315 |
 
-## Choix de l'époque (lot de validation)
+## Choix de l'époque (lot de validation, 1er choix)
 
-| Époque | 1er choix | Top 3 |
-|---:|---:|---:|
-| 1 | 87,7 % | 92,4 % |
-| 2 | 87,7 % | 93,4 % |
-| 3 | 88,7 % | 94,6 % |
-| 4 | 87,5 % | 94,3 % |
-| 5 (retenue) | 89,1 % | 94,6 % |
-| 6 | 88,9 % | 94,1 % |
-| 7 | 87,7 % | 94,3 % |
-| 8 | 87,9 % | 94,6 % |
-| 9 | 87,9 % | 94,3 % |
-| 10 | 87,9 % | 94,3 % |
+| Époque | Espèces de Metz | Autres oiseaux | Moyenne (critère) |
+|---:|---:|---:|---:|
+| 1 | 84,5 % | 73,5 % | 79,0 % |
+| 2 | 82,3 % | 74,3 % | 78,3 % |
+| 3 | 83,2 % | 74,5 % | 78,8 % |
+| 4 (retenue) | 83,4 % | 74,6 % | 79,0 % |
+| 5 | 83,4 % | 74,6 % | 79,0 % |
 
-## Comparaison avec le modèle européen filtré
+## Comparaison avec le modèle européen d'origine
 
-| Jeu d'essai | Modèle | Photos | 1er choix | Top 3 |
-|---|---|---:|---:|---:|
-| Test européen | RegNet européen filtré | 462 | 86,6 % | 92,4 % |
-| Test européen | RegNet spécialisé Metz | 462 | 87,0 % | 93,3 % |
-| Terrain messin | RegNet européen filtré | 309 | 86,1 % | 92,6 % |
-| Terrain messin | RegNet spécialisé Metz | 309 | 87,7 % | 94,5 % |
+| Groupe | Photos | 1er choix : européen | 1er choix : nouveau | Top 3 : européen | Top 3 : nouveau |
+|---|---:|---:|---:|---:|---:|
+| Espèces de Metz, test (photos d'Europe) | 450 | 70,2 % | 82,7 % | 80,9 % | 89,6 % |
+| Espèces de Metz, terrain (photos prises près de Metz) | 315 | 66,0 % | 77,8 % | 77,1 % | 87,9 % |
+| Autres oiseaux, test (ne pas les oublier) | 2341 | 72,5 % | 74,8 % | 83,0 % | 85,1 % |
+| Sans oiseau (classe « Unknown »), test | 22 | 68,2 % | 77,3 % | 86,4 % | 90,9 % |
 
-Modèle européen filtré : ses réponses sont limitées à nos 20 espèces, et une classe européenne qui
-désigne la même espèce qu'une des nôtres compte pour elle (« Feral pigeon » pour « Rock pigeon »).
+L'écart est-il dû au hasard ? (test de McNemar sur les mêmes photos, 1er choix)
 
-Le gain est-il dû au hasard ? (test de McNemar sur les mêmes photos, 1er choix)
+- Espèces de Metz, test (photos d'Europe) : seul le nouveau modèle a raison sur 57 photos, seul le modèle européen sur 1 ; p = 0,000 (écart significatif)
+- Espèces de Metz, terrain (photos prises près de Metz) : seul le nouveau modèle a raison sur 38 photos, seul le modèle européen sur 1 ; p = 0,000 (écart significatif)
+- Autres oiseaux, test (ne pas les oublier) : seul le nouveau modèle a raison sur 101 photos, seul le modèle européen sur 46 ; p = 0,000 (écart significatif)
+- Sans oiseau (classe « Unknown »), test : seul le nouveau modèle a raison sur 4 photos, seul le modèle européen sur 2 ; p = 0,688 (écart non significatif)
 
-- Test européen : seul le modèle spécialisé a raison sur 16 photos, seul le modèle européen sur 14 ; p = 0,856 (écart non significatif)
-- Terrain messin : seul le modèle spécialisé a raison sur 11 photos, seul le modèle européen sur 6 ; p = 0,332 (écart non significatif)
+## Détail des espèces de Metz (1er choix, nombre de photos entre parenthèses)
 
-## Détail par espèce (1er choix, nombre de photos entre parenthèses)
-
-| Espèce | Test : filtré | Test : spécialisé | Terrain : filtré | Terrain : spécialisé |
+| Espèce | Test : européen | Test : nouveau | Terrain : européen | Terrain : nouveau |
 |---|---:|---:|---:|---:|
-| Pigeon biset | 90,9 % (22) | 90,9 % (22) | 76,2 % (21) | 85,7 % (21) |
-| Pigeon ramier | 73,7 % (19) | 78,9 % (19) | 80,0 % (15) | 93,3 % (15) |
-| Moineau domestique | 100,0 % (19) | 100,0 % (19) | 100,0 % (14) | 100,0 % (14) |
-| Merle noir | 77,8 % (27) | 81,5 % (27) | 85,7 % (28) | 85,7 % (28) |
-| Rougegorge familier | 93,3 % (30) | 93,3 % (30) | 92,3 % (13) | 92,3 % (13) |
-| Mésange bleue | 72,0 % (25) | 68,0 % (25) | 81,0 % (21) | 81,0 % (21) |
-| Mésange charbonnière | 90,0 % (20) | 85,0 % (20) | 88,9 % (18) | 88,9 % (18) |
-| Pie bavarde | 95,2 % (21) | 85,7 % (21) | 100,0 % (16) | 100,0 % (16) |
-| Corneille noire | 73,3 % (15) | 73,3 % (15) | 88,2 % (17) | 88,2 % (17) |
-| Étourneau sansonnet | 84,0 % (25) | 92,0 % (25) | 73,7 % (19) | 73,7 % (19) |
-| Pinson des arbres | 81,8 % (33) | 81,8 % (33) | 80,0 % (15) | 80,0 % (15) |
-| Chardonneret élégant | 73,7 % (19) | 68,4 % (19) | 90,0 % (10) | 100,0 % (10) |
-| Geai des chênes | 77,8 % (18) | 83,3 % (18) | 80,0 % (5) | 100,0 % (5) |
-| Pic vert | 87,5 % (24) | 75,0 % (24) | 80,0 % (5) | 80,0 % (5) |
-| Pic épeiche | 100,0 % (20) | 100,0 % (20) | 85,7 % (14) | 85,7 % (14) |
-| Cygne tuberculé | 100,0 % (20) | 100,0 % (20) | 86,7 % (30) | 86,7 % (30) |
-| Héron cendré | 94,7 % (19) | 94,7 % (19) | 90,0 % (30) | 86,7 % (30) |
-| Grand Cormoran | 93,9 % (33) | 100,0 % (33) | 91,7 % (12) | 91,7 % (12) |
-| Mouette rieuse | 76,7 % (30) | 90,0 % (30) | 100,0 % (1) | 100,0 % (1) |
-| Martin-pêcheur d'Europe | 95,7 % (23) | 91,3 % (23) | 80,0 % (5) | 80,0 % (5) |
+| Pigeon biset | 66,7 % (21) | 76,2 % (21) | 72,7 % (22) | 72,7 % (22) |
+| Pigeon ramier | 73,7 % (19) | 78,9 % (19) | 60,0 % (15) | 86,7 % (15) |
+| Moineau domestique | 38,5 % (13) | 76,9 % (13) | 50,0 % (14) | 71,4 % (14) |
+| Merle noir | 84,6 % (26) | 80,8 % (26) | 64,3 % (28) | 71,4 % (28) |
+| Rougegorge familier | 85,2 % (27) | 96,3 % (27) | 69,2 % (13) | 76,9 % (13) |
+| Mésange bleue | 63,0 % (27) | 77,8 % (27) | 71,4 % (21) | 76,2 % (21) |
+| Mésange charbonnière | 61,1 % (18) | 72,2 % (18) | 78,9 % (19) | 78,9 % (19) |
+| Pie bavarde | 84,2 % (38) | 92,1 % (38) | 81,2 % (16) | 93,8 % (16) |
+| Corneille noire | 55,0 % (20) | 70,0 % (20) | 76,5 % (17) | 88,2 % (17) |
+| Étourneau sansonnet | 42,9 % (21) | 61,9 % (21) | 36,8 % (19) | 57,9 % (19) |
+| Pinson des arbres | 68,8 % (32) | 87,5 % (32) | 60,0 % (15) | 66,7 % (15) |
+| Chardonneret élégant | 79,2 % (24) | 79,2 % (24) | 80,0 % (10) | 90,0 % (10) |
+| Geai des chênes | 57,9 % (19) | 68,4 % (19) | 40,0 % (5) | 80,0 % (5) |
+| Pic vert | 80,0 % (25) | 88,0 % (25) | 66,7 % (6) | 83,3 % (6) |
+| Pic épeiche | 73,3 % (15) | 93,3 % (15) | 71,4 % (14) | 92,9 % (14) |
+| Cygne tuberculé | 71,4 % (21) | 90,5 % (21) | 66,7 % (30) | 76,7 % (30) |
+| Héron cendré | 82,4 % (17) | 94,1 % (17) | 70,0 % (30) | 76,7 % (30) |
+| Grand Cormoran | 57,7 % (26) | 76,9 % (26) | 46,7 % (15) | 80,0 % (15) |
+| Mouette rieuse | 65,0 % (20) | 85,0 % (20) | 100,0 % (1) | 100,0 % (1) |
+| Martin-pêcheur d'Europe | 85,7 % (21) | 95,2 % (21) | 80,0 % (5) | 80,0 % (5) |
 
-## Confusions les plus fréquentes du modèle spécialisé (vraie espèce → réponse)
+## Confusions les plus fréquentes du nouveau modèle (vraie espèce → réponse)
 
-- Test européen : Mésange bleue → Mésange charbonnière (7 photos)
-- Test européen : Pic vert → Mésange charbonnière (4 photos)
-- Test européen : Mésange charbonnière → Mésange bleue (3 photos)
-- Test européen : Merle noir → Pic épeiche (2 photos)
-- Test européen : Pinson des arbres → Geai des chênes (2 photos)
-- Terrain messin : Mésange bleue → Mésange charbonnière (4 photos)
-- Terrain messin : Héron cendré → Cygne tuberculé (2 photos)
-- Terrain messin : Pigeon biset → Pigeon ramier (2 photos)
-- Terrain messin : Corneille noire → Étourneau sansonnet (1 photos)
-- Terrain messin : Corneille noire → Grand Cormoran (1 photos)
+- Espèces de Metz, test (photos d'Europe) : Mésange bleue → Mésange charbonnière (3 photos)
+- Espèces de Metz, test (photos d'Europe) : Corneille noire → Hooded crow (2 photos)
+- Espèces de Metz, test (photos d'Europe) : Pinson des arbres → Hawfinch (2 photos)
+- Espèces de Metz, test (photos d'Europe) : Geai des chênes → Unknown (2 photos)
+- Espèces de Metz, test (photos d'Europe) : Grand Cormoran → Pygmy cormorant (2 photos)
+- Espèces de Metz, terrain (photos prises près de Metz) : Étourneau sansonnet → Spotless starling (3 photos)
+- Espèces de Metz, terrain (photos prises près de Metz) : Moineau domestique → Italian sparrow (3 photos)
+- Espèces de Metz, terrain (photos prises près de Metz) : Merle noir → Corneille noire (2 photos)
+- Espèces de Metz, terrain (photos prises près de Metz) : Pigeon biset → Unknown (2 photos)
+- Espèces de Metz, terrain (photos prises près de Metz) : Corneille noire → Étourneau sansonnet (1 photos)
+- Autres oiseaux, test (ne pas les oublier) : Common snipe → Jack snipe (3 photos)
+- Autres oiseaux, test (ne pas les oublier) : Eurasian coot → Red-knobbed coot (3 photos)
+- Autres oiseaux, test (ne pas les oublier) : Green warbler → Greenish warbler (3 photos)
+- Autres oiseaux, test (ne pas les oublier) : Lesser white-fronted goose → Greater white-fronted goose (3 photos)
+- Autres oiseaux, test (ne pas les oublier) : Sykess warbler → Booted warbler (3 photos)
+- Sans oiseau (classe « Unknown »), test : Unknown → White-throated kingfisher (1 photos)
+- Sans oiseau (classe « Unknown »), test : Unknown → Rougegorge familier (1 photos)
+- Sans oiseau (classe « Unknown »), test : Unknown → Golden pheasant (1 photos)
+- Sans oiseau (classe « Unknown »), test : Unknown → Lady Amhersts pheasant (1 photos)
+- Sans oiseau (classe « Unknown »), test : Unknown → Cygne tuberculé (1 photos)
 
 ## Vérification avec le modèle exporté (bird.onnx et prétraitement de l'appli)
 
-| Jeu d'essai | Photos | 1er choix | Top 3 |
+| Groupe | Photos | 1er choix | Top 3 |
 |---|---:|---:|---:|
-| Test européen | 462 | 86,6 % | 93,5 % |
-| Terrain messin | 309 | 87,1 % | 94,5 % |
+| Espèces de Metz, test | 450 | 82,7 % | 89,6 % |
+| Espèces de Metz, terrain | 315 | 76,2 % | 86,3 % |
+| Autres oiseaux, test | 2341 | 75,0 % | 85,1 % |
 
-Espèces hors catalogue : sur 48 photos d'oiseaux que le modèle n'a pas appris, 18,8 % reçoivent un score d'au moins 50,0 % : l'appli afficherait alors une réponse fausse sans « Je ne suis pas sûr ».
+Photos sans oiseau : sur 22 photos, 4,5 % reçoivent pour un oiseau un score d'au moins 50,0 % : l'appli afficherait alors un oiseau sans « Je ne suis pas sûr ».
 
-Taille de bird.onnx : 44 Mo.
+Taille de bird.onnx : 47 Mo.

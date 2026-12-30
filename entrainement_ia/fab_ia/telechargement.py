@@ -46,6 +46,7 @@ def image_lisible(chemin: Path) -> bool:
     try:
         with Image.open(chemin) as image:
             image.load()  # décode toute l'image : un fichier tronqué ou qui n'est pas une image échoue
-        return True
+            # Une image animée (GIF) donnerait plusieurs images à Birder et bloquerait l'entraînement
+            return getattr(image, "n_frames", 1) == 1
     except (OSError, SyntaxError):
         return False

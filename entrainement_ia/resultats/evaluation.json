@@ -1,485 +1,125 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-29",
   "photos": {
-    "training": 2108,
-    "validation": 423,
-    "testing": 462,
-    "terrain": 309,
-    "hors_catalogue": 48
+    "training": 13134,
+    "validation": 2909,
+    "testing": 2813,
+    "terrain": 315
   },
   "validation_par_epoque": {
     "1": {
-      "top1": 0.8770685579196218,
-      "top3": 0.9243498817966903
+      "top1": 0.7900343790602935,
+      "top3": 0.8768978579059927,
+      "top1_metz": 0.8452914798206278,
+      "top1_autres": 0.7347772782999591
     },
     "2": {
-      "top1": 0.8770685579196218,
-      "top3": 0.933806146572104
+      "top1": 0.7829102534264525,
+      "top3": 0.8754730327792244,
+      "top1_metz": 0.8228699551569507,
+      "top1_autres": 0.7429505516959543
     },
     "3": {
-      "top1": 0.8865248226950354,
-      "top3": 0.9456264775413712
+      "top1": 0.7884162175336873,
+      "top3": 0.8751692838856402,
+      "top1_metz": 0.8318385650224215,
+      "top1_autres": 0.744993870044953
     },
     "4": {
-      "top1": 0.8747044917257684,
-      "top3": 0.9432624113475178
+      "top1": 0.7901502892715707,
+      "top3": 0.8802665843230753,
+      "top1_metz": 0.8340807174887892,
+      "top1_autres": 0.7462198610543522
     },
     "5": {
-      "top1": 0.8912529550827423,
-      "top3": 0.9456264775413712
-    },
-    "6": {
-      "top1": 0.8888888888888888,
-      "top3": 0.9408983451536643
-    },
-    "7": {
-      "top1": 0.8770685579196218,
-      "top3": 0.9432624113475178
-    },
-    "8": {
-      "top1": 0.8794326241134752,
-      "top3": 0.9456264775413712
-    },
-    "9": {
-      "top1": 0.8794326241134752,
-      "top3": 0.9432624113475178
-    },
-    "10": {
-      "top1": 0.8794326241134752,
-      "top3": 0.9432624113475178
+      "top1": 0.7901502892715707,
+      "top3": 0.8802665843230753,
+      "top1_metz": 0.8340807174887892,
+      "top1_autres": 0.7462198610543522
     }
   },
-  "epoque_retenue": 5,
-  "test_europeen": {
-    "specialise": {
-      "photos": 462,
-      "top1": 0.8701298701298701,
-      "top3": 0.9329004329004329,
+  "epoque_retenue": 4,
+  "test_metz": {
+    "nouveau": {
+      "photos": 450,
+      "top1": 0.8266666666666667,
+      "top3": 0.8955555555555555,
       "par_espece": {
         "Black-headed gull": {
-          "photos": 30,
-          "top1": 0.9
+          "photos": 20,
+          "top1": 0.85
         },
         "Carrion crow": {
-          "photos": 15,
-          "top1": 0.7333333333333333
+          "photos": 20,
+          "top1": 0.7
         },
         "Common blackbird": {
-          "photos": 27,
-          "top1": 0.8148148148148148
+          "photos": 26,
+          "top1": 0.8076923076923077
         },
         "Common chaffinch": {
-          "photos": 33,
-          "top1": 0.8181818181818182
+          "photos": 32,
+          "top1": 0.875
         },
         "Common kingfisher": {
-          "photos": 23,
-          "top1": 0.9130434782608695
+          "photos": 21,
+          "top1": 0.9523809523809523
         },
         "Common starling": {
-          "photos": 25,
-          "top1": 0.92
+          "photos": 21,
+          "top1": 0.6190476190476191
         },
         "Common wood pigeon": {
           "photos": 19,
           "top1": 0.7894736842105263
         },
         "Eurasian blue tit": {
-          "photos": 25,
-          "top1": 0.68
-        },
-        "Eurasian jay": {
-          "photos": 18,
-          "top1": 0.8333333333333334
-        },
-        "Eurasian magpie": {
-          "photos": 21,
-          "top1": 0.8571428571428571
-        },
-        "European goldfinch": {
-          "photos": 19,
-          "top1": 0.6842105263157895
-        },
-        "European green woodpecker": {
-          "photos": 24,
-          "top1": 0.75
-        },
-        "European robin": {
-          "photos": 30,
-          "top1": 0.9333333333333333
-        },
-        "Great cormorant": {
-          "photos": 33,
-          "top1": 1.0
-        },
-        "Great spotted woodpecker": {
-          "photos": 20,
-          "top1": 1.0
-        },
-        "Great tit": {
-          "photos": 20,
-          "top1": 0.85
-        },
-        "Grey heron": {
-          "photos": 19,
-          "top1": 0.9473684210526315
-        },
-        "House sparrow": {
-          "photos": 19,
-          "top1": 1.0
-        },
-        "Mute swan": {
-          "photos": 20,
-          "top1": 1.0
-        },
-        "Rock pigeon": {
-          "photos": 22,
-          "top1": 0.9090909090909091
-        }
-      },
-      "confusions": [
-        {
-          "espece": "Eurasian blue tit",
-          "predite": "Great tit",
-          "nombre": 7
-        },
-        {
-          "espece": "European green woodpecker",
-          "predite": "Great tit",
-          "nombre": 4
-        },
-        {
-          "espece": "Great tit",
-          "predite": "Eurasian blue tit",
-          "nombre": 3
-        },
-        {
-          "espece": "Common blackbird",
-          "predite": "Great spotted woodpecker",
-          "nombre": 2
-        },
-        {
-          "espece": "Common chaffinch",
-          "predite": "Eurasian jay",
-          "nombre": 2
-        }
-      ]
-    },
-    "europeen_filtre": {
-      "photos": 462,
-      "top1": 0.8658008658008658,
-      "top3": 0.9242424242424242,
-      "par_espece": {
-        "Black-headed gull": {
-          "photos": 30,
-          "top1": 0.7666666666666667
-        },
-        "Carrion crow": {
-          "photos": 15,
-          "top1": 0.7333333333333333
-        },
-        "Common blackbird": {
           "photos": 27,
           "top1": 0.7777777777777778
         },
-        "Common chaffinch": {
-          "photos": 33,
-          "top1": 0.8181818181818182
-        },
-        "Common kingfisher": {
-          "photos": 23,
-          "top1": 0.9565217391304348
-        },
-        "Common starling": {
-          "photos": 25,
-          "top1": 0.84
-        },
-        "Common wood pigeon": {
-          "photos": 19,
-          "top1": 0.7368421052631579
-        },
-        "Eurasian blue tit": {
-          "photos": 25,
-          "top1": 0.72
-        },
         "Eurasian jay": {
-          "photos": 18,
-          "top1": 0.7777777777777778
+          "photos": 19,
+          "top1": 0.6842105263157895
         },
         "Eurasian magpie": {
-          "photos": 21,
-          "top1": 0.9523809523809523
+          "photos": 38,
+          "top1": 0.9210526315789473
         },
         "European goldfinch": {
-          "photos": 19,
-          "top1": 0.7368421052631579
-        },
-        "European green woodpecker": {
           "photos": 24,
-          "top1": 0.875
+          "top1": 0.7916666666666666
+        },
+        "European green woodpecker": {
+          "photos": 25,
+          "top1": 0.88
         },
         "European robin": {
-          "photos": 30,
-          "top1": 0.9333333333333333
+          "photos": 27,
+          "top1": 0.9629629629629629
         },
         "Great cormorant": {
-          "photos": 33,
-          "top1": 0.9393939393939394
+          "photos": 26,
+          "top1": 0.7692307692307693
         },
         "Great spotted woodpecker": {
-          "photos": 20,
-          "top1": 1.0
-        },
-        "Great tit": {
-          "photos": 20,
-          "top1": 0.9
-        },
-        "Grey heron": {
-          "photos": 19,
-          "top1": 0.9473684210526315
-        },
-        "House sparrow": {
-          "photos": 19,
-          "top1": 1.0
-        },
-        "Mute swan": {
-          "photos": 20,
-          "top1": 1.0
-        },
-        "Rock pigeon": {
-          "photos": 22,
-          "top1": 0.9090909090909091
-        }
-      },
-      "confusions": [
-        {
-          "espece": "Eurasian blue tit",
-          "predite": "Great tit",
-          "nombre": 6
-        },
-        {
-          "espece": "Black-headed gull",
-          "predite": "Eurasian magpie",
-          "nombre": 3
-        },
-        {
-          "espece": "Black-headed gull",
-          "predite": "Mute swan",
-          "nombre": 2
-        },
-        {
-          "espece": "Carrion crow",
-          "predite": "Common blackbird",
-          "nombre": 2
-        },
-        {
-          "espece": "Common blackbird",
-          "predite": "Rock pigeon",
-          "nombre": 2
-        }
-      ]
-    },
-    "comparaison": {
-      "seulement_a": 16,
-      "seulement_b": 14,
-      "p_value": 0.8555355519056321
-    }
-  },
-  "terrain_messin": {
-    "specialise": {
-      "photos": 309,
-      "top1": 0.8770226537216829,
-      "top3": 0.9449838187702265,
-      "par_espece": {
-        "Black-headed gull": {
-          "photos": 1,
-          "top1": 1.0
-        },
-        "Carrion crow": {
-          "photos": 17,
-          "top1": 0.8823529411764706
-        },
-        "Common blackbird": {
-          "photos": 28,
-          "top1": 0.8571428571428571
-        },
-        "Common chaffinch": {
-          "photos": 15,
-          "top1": 0.8
-        },
-        "Common kingfisher": {
-          "photos": 5,
-          "top1": 0.8
-        },
-        "Common starling": {
-          "photos": 19,
-          "top1": 0.7368421052631579
-        },
-        "Common wood pigeon": {
           "photos": 15,
           "top1": 0.9333333333333333
         },
-        "Eurasian blue tit": {
-          "photos": 21,
-          "top1": 0.8095238095238095
-        },
-        "Eurasian jay": {
-          "photos": 5,
-          "top1": 1.0
-        },
-        "Eurasian magpie": {
-          "photos": 16,
-          "top1": 1.0
-        },
-        "European goldfinch": {
-          "photos": 10,
-          "top1": 1.0
-        },
-        "European green woodpecker": {
-          "photos": 5,
-          "top1": 0.8
-        },
-        "European robin": {
-          "photos": 13,
-          "top1": 0.9230769230769231
-        },
-        "Great cormorant": {
-          "photos": 12,
-          "top1": 0.9166666666666666
-        },
-        "Great spotted woodpecker": {
-          "photos": 14,
-          "top1": 0.8571428571428571
-        },
         "Great tit": {
           "photos": 18,
-          "top1": 0.8888888888888888
+          "top1": 0.7222222222222222
         },
         "Grey heron": {
-          "photos": 30,
-          "top1": 0.8666666666666667
-        },
-        "House sparrow": {
-          "photos": 14,
-          "top1": 1.0
-        },
-        "Mute swan": {
-          "photos": 30,
-          "top1": 0.8666666666666667
-        },
-        "Rock pigeon": {
-          "photos": 21,
-          "top1": 0.8571428571428571
-        }
-      },
-      "confusions": [
-        {
-          "espece": "Eurasian blue tit",
-          "predite": "Great tit",
-          "nombre": 4
-        },
-        {
-          "espece": "Grey heron",
-          "predite": "Mute swan",
-          "nombre": 2
-        },
-        {
-          "espece": "Rock pigeon",
-          "predite": "Common wood pigeon",
-          "nombre": 2
-        },
-        {
-          "espece": "Carrion crow",
-          "predite": "Common starling",
-          "nombre": 1
-        },
-        {
-          "espece": "Carrion crow",
-          "predite": "Great cormorant",
-          "nombre": 1
-        }
-      ]
-    },
-    "europeen_filtre": {
-      "photos": 309,
-      "top1": 0.86084142394822,
-      "top3": 0.9255663430420712,
-      "par_espece": {
-        "Black-headed gull": {
-          "photos": 1,
-          "top1": 1.0
-        },
-        "Carrion crow": {
           "photos": 17,
-          "top1": 0.8823529411764706
-        },
-        "Common blackbird": {
-          "photos": 28,
-          "top1": 0.8571428571428571
-        },
-        "Common chaffinch": {
-          "photos": 15,
-          "top1": 0.8
-        },
-        "Common kingfisher": {
-          "photos": 5,
-          "top1": 0.8
-        },
-        "Common starling": {
-          "photos": 19,
-          "top1": 0.7368421052631579
-        },
-        "Common wood pigeon": {
-          "photos": 15,
-          "top1": 0.8
-        },
-        "Eurasian blue tit": {
-          "photos": 21,
-          "top1": 0.8095238095238095
-        },
-        "Eurasian jay": {
-          "photos": 5,
-          "top1": 0.8
-        },
-        "Eurasian magpie": {
-          "photos": 16,
-          "top1": 1.0
-        },
-        "European goldfinch": {
-          "photos": 10,
-          "top1": 0.9
-        },
-        "European green woodpecker": {
-          "photos": 5,
-          "top1": 0.8
-        },
-        "European robin": {
-          "photos": 13,
-          "top1": 0.9230769230769231
-        },
-        "Great cormorant": {
-          "photos": 12,
-          "top1": 0.9166666666666666
-        },
-        "Great spotted woodpecker": {
-          "photos": 14,
-          "top1": 0.8571428571428571
-        },
-        "Great tit": {
-          "photos": 18,
-          "top1": 0.8888888888888888
-        },
-        "Grey heron": {
-          "photos": 30,
-          "top1": 0.9
+          "top1": 0.9411764705882353
         },
         "House sparrow": {
-          "photos": 14,
-          "top1": 1.0
+          "photos": 13,
+          "top1": 0.7692307692307693
         },
         "Mute swan": {
-          "photos": 30,
-          "top1": 0.8666666666666667
+          "photos": 21,
+          "top1": 0.9047619047619048
         },
         "Rock pigeon": {
           "photos": 21,
@@ -488,54 +128,554 @@
       },
       "confusions": [
         {
-          "espece": "Common starling",
-          "predite": "Eurasian magpie",
-          "nombre": 3
-        },
-        {
           "espece": "Eurasian blue tit",
           "predite": "Great tit",
           "nombre": 3
         },
         {
-          "espece": "Common starling",
-          "predite": "European green woodpecker",
+          "espece": "Carrion crow",
+          "predite": "Hooded crow",
           "nombre": 2
         },
         {
-          "espece": "Mute swan",
-          "predite": "Grey heron",
+          "espece": "Common chaffinch",
+          "predite": "Hawfinch",
           "nombre": 2
         },
         {
-          "espece": "Rock pigeon",
-          "predite": "Mute swan",
+          "espece": "Eurasian jay",
+          "predite": "Unknown",
+          "nombre": 2
+        },
+        {
+          "espece": "Great cormorant",
+          "predite": "Pygmy cormorant",
           "nombre": 2
         }
       ]
     },
+    "europeen": {
+      "photos": 450,
+      "top1": 0.7022222222222222,
+      "top3": 0.8088888888888889,
+      "par_espece": {
+        "Black-headed gull": {
+          "photos": 20,
+          "top1": 0.65
+        },
+        "Carrion crow": {
+          "photos": 20,
+          "top1": 0.55
+        },
+        "Common blackbird": {
+          "photos": 26,
+          "top1": 0.8461538461538461
+        },
+        "Common chaffinch": {
+          "photos": 32,
+          "top1": 0.6875
+        },
+        "Common kingfisher": {
+          "photos": 21,
+          "top1": 0.8571428571428571
+        },
+        "Common starling": {
+          "photos": 21,
+          "top1": 0.42857142857142855
+        },
+        "Common wood pigeon": {
+          "photos": 19,
+          "top1": 0.7368421052631579
+        },
+        "Eurasian blue tit": {
+          "photos": 27,
+          "top1": 0.6296296296296297
+        },
+        "Eurasian jay": {
+          "photos": 19,
+          "top1": 0.5789473684210527
+        },
+        "Eurasian magpie": {
+          "photos": 38,
+          "top1": 0.8421052631578947
+        },
+        "European goldfinch": {
+          "photos": 24,
+          "top1": 0.7916666666666666
+        },
+        "European green woodpecker": {
+          "photos": 25,
+          "top1": 0.8
+        },
+        "European robin": {
+          "photos": 27,
+          "top1": 0.8518518518518519
+        },
+        "Great cormorant": {
+          "photos": 26,
+          "top1": 0.5769230769230769
+        },
+        "Great spotted woodpecker": {
+          "photos": 15,
+          "top1": 0.7333333333333333
+        },
+        "Great tit": {
+          "photos": 18,
+          "top1": 0.6111111111111112
+        },
+        "Grey heron": {
+          "photos": 17,
+          "top1": 0.8235294117647058
+        },
+        "House sparrow": {
+          "photos": 13,
+          "top1": 0.38461538461538464
+        },
+        "Mute swan": {
+          "photos": 21,
+          "top1": 0.7142857142857143
+        },
+        "Rock pigeon": {
+          "photos": 21,
+          "top1": 0.6666666666666666
+        }
+      },
+      "confusions": [
+        {
+          "espece": "House sparrow",
+          "predite": "Italian sparrow",
+          "nombre": 5
+        },
+        {
+          "espece": "Common chaffinch",
+          "predite": "Hawfinch",
+          "nombre": 3
+        },
+        {
+          "espece": "Eurasian blue tit",
+          "predite": "African blue tit",
+          "nombre": 3
+        },
+        {
+          "espece": "Great cormorant",
+          "predite": "Pygmy cormorant",
+          "nombre": 3
+        },
+        {
+          "espece": "Rock pigeon",
+          "predite": "Unknown",
+          "nombre": 3
+        }
+      ]
+    },
     "comparaison": {
-      "seulement_a": 11,
-      "seulement_b": 6,
-      "p_value": 0.332305908203125
+      "seulement_a": 57,
+      "seulement_b": 1,
+      "p_value": 4.0939474033052647e-16
+    }
+  },
+  "test_autres": {
+    "nouveau": {
+      "photos": 2341,
+      "top1": 0.7483981204613414,
+      "top3": 0.8509184109354977,
+      "par_espece": {},
+      "confusions": [
+        {
+          "espece": "Common snipe",
+          "predite": "Jack snipe",
+          "nombre": 3
+        },
+        {
+          "espece": "Eurasian coot",
+          "predite": "Red-knobbed coot",
+          "nombre": 3
+        },
+        {
+          "espece": "Green warbler",
+          "predite": "Greenish warbler",
+          "nombre": 3
+        },
+        {
+          "espece": "Lesser white-fronted goose",
+          "predite": "Greater white-fronted goose",
+          "nombre": 3
+        },
+        {
+          "espece": "Sykess warbler",
+          "predite": "Booted warbler",
+          "nombre": 3
+        }
+      ]
+    },
+    "europeen": {
+      "photos": 2341,
+      "top1": 0.7249038872276805,
+      "top3": 0.8299871849636907,
+      "par_espece": {},
+      "confusions": [
+        {
+          "espece": "Red crossbill",
+          "predite": "Parrot crossbill",
+          "nombre": 4
+        },
+        {
+          "espece": "Barn owl",
+          "predite": "Unknown",
+          "nombre": 3
+        },
+        {
+          "espece": "Common eider",
+          "predite": "Velvet scoter",
+          "nombre": 3
+        },
+        {
+          "espece": "Common murre",
+          "predite": "Thick-billed murre",
+          "nombre": 3
+        },
+        {
+          "espece": "Common snipe",
+          "predite": "Jack snipe",
+          "nombre": 3
+        }
+      ]
+    },
+    "comparaison": {
+      "seulement_a": 101,
+      "seulement_b": 46,
+      "p_value": 6.671865694009476e-06
+    }
+  },
+  "test_sans_oiseau": {
+    "nouveau": {
+      "photos": 22,
+      "top1": 0.7727272727272727,
+      "top3": 0.9090909090909091,
+      "par_espece": {},
+      "confusions": [
+        {
+          "espece": "Unknown",
+          "predite": "White-throated kingfisher",
+          "nombre": 1
+        },
+        {
+          "espece": "Unknown",
+          "predite": "European robin",
+          "nombre": 1
+        },
+        {
+          "espece": "Unknown",
+          "predite": "Golden pheasant",
+          "nombre": 1
+        },
+        {
+          "espece": "Unknown",
+          "predite": "Lady Amhersts pheasant",
+          "nombre": 1
+        },
+        {
+          "espece": "Unknown",
+          "predite": "Mute swan",
+          "nombre": 1
+        }
+      ]
+    },
+    "europeen": {
+      "photos": 22,
+      "top1": 0.6818181818181818,
+      "top3": 0.8636363636363636,
+      "par_espece": {},
+      "confusions": [
+        {
+          "espece": "Unknown",
+          "predite": "White-throated kingfisher",
+          "nombre": 1
+        },
+        {
+          "espece": "Unknown",
+          "predite": "Golden pheasant",
+          "nombre": 1
+        },
+        {
+          "espece": "Unknown",
+          "predite": "Green warbler",
+          "nombre": 1
+        },
+        {
+          "espece": "Unknown",
+          "predite": "Citril finch",
+          "nombre": 1
+        },
+        {
+          "espece": "Unknown",
+          "predite": "Bluethroat",
+          "nombre": 1
+        }
+      ]
+    },
+    "comparaison": {
+      "seulement_a": 4,
+      "seulement_b": 2,
+      "p_value": 0.6875
+    }
+  },
+  "terrain_metz": {
+    "nouveau": {
+      "photos": 315,
+      "top1": 0.7777777777777778,
+      "top3": 0.8793650793650793,
+      "par_espece": {
+        "Black-headed gull": {
+          "photos": 1,
+          "top1": 1.0
+        },
+        "Carrion crow": {
+          "photos": 17,
+          "top1": 0.8823529411764706
+        },
+        "Common blackbird": {
+          "photos": 28,
+          "top1": 0.7142857142857143
+        },
+        "Common chaffinch": {
+          "photos": 15,
+          "top1": 0.6666666666666666
+        },
+        "Common kingfisher": {
+          "photos": 5,
+          "top1": 0.8
+        },
+        "Common starling": {
+          "photos": 19,
+          "top1": 0.5789473684210527
+        },
+        "Common wood pigeon": {
+          "photos": 15,
+          "top1": 0.8666666666666667
+        },
+        "Eurasian blue tit": {
+          "photos": 21,
+          "top1": 0.7619047619047619
+        },
+        "Eurasian jay": {
+          "photos": 5,
+          "top1": 0.8
+        },
+        "Eurasian magpie": {
+          "photos": 16,
+          "top1": 0.9375
+        },
+        "European goldfinch": {
+          "photos": 10,
+          "top1": 0.9
+        },
+        "European green woodpecker": {
+          "photos": 6,
+          "top1": 0.8333333333333334
+        },
+        "European robin": {
+          "photos": 13,
+          "top1": 0.7692307692307693
+        },
+        "Great cormorant": {
+          "photos": 15,
+          "top1": 0.8
+        },
+        "Great spotted woodpecker": {
+          "photos": 14,
+          "top1": 0.9285714285714286
+        },
+        "Great tit": {
+          "photos": 19,
+          "top1": 0.7894736842105263
+        },
+        "Grey heron": {
+          "photos": 30,
+          "top1": 0.7666666666666667
+        },
+        "House sparrow": {
+          "photos": 14,
+          "top1": 0.7142857142857143
+        },
+        "Mute swan": {
+          "photos": 30,
+          "top1": 0.7666666666666667
+        },
+        "Rock pigeon": {
+          "photos": 22,
+          "top1": 0.7272727272727273
+        }
+      },
+      "confusions": [
+        {
+          "espece": "Common starling",
+          "predite": "Spotless starling",
+          "nombre": 3
+        },
+        {
+          "espece": "House sparrow",
+          "predite": "Italian sparrow",
+          "nombre": 3
+        },
+        {
+          "espece": "Common blackbird",
+          "predite": "Carrion crow",
+          "nombre": 2
+        },
+        {
+          "espece": "Rock pigeon",
+          "predite": "Unknown",
+          "nombre": 2
+        },
+        {
+          "espece": "Carrion crow",
+          "predite": "Common starling",
+          "nombre": 1
+        }
+      ]
+    },
+    "europeen": {
+      "photos": 315,
+      "top1": 0.6603174603174603,
+      "top3": 0.7714285714285715,
+      "par_espece": {
+        "Black-headed gull": {
+          "photos": 1,
+          "top1": 1.0
+        },
+        "Carrion crow": {
+          "photos": 17,
+          "top1": 0.7647058823529411
+        },
+        "Common blackbird": {
+          "photos": 28,
+          "top1": 0.6428571428571429
+        },
+        "Common chaffinch": {
+          "photos": 15,
+          "top1": 0.6
+        },
+        "Common kingfisher": {
+          "photos": 5,
+          "top1": 0.8
+        },
+        "Common starling": {
+          "photos": 19,
+          "top1": 0.3684210526315789
+        },
+        "Common wood pigeon": {
+          "photos": 15,
+          "top1": 0.6
+        },
+        "Eurasian blue tit": {
+          "photos": 21,
+          "top1": 0.7142857142857143
+        },
+        "Eurasian jay": {
+          "photos": 5,
+          "top1": 0.4
+        },
+        "Eurasian magpie": {
+          "photos": 16,
+          "top1": 0.8125
+        },
+        "European goldfinch": {
+          "photos": 10,
+          "top1": 0.8
+        },
+        "European green woodpecker": {
+          "photos": 6,
+          "top1": 0.6666666666666666
+        },
+        "European robin": {
+          "photos": 13,
+          "top1": 0.6923076923076923
+        },
+        "Great cormorant": {
+          "photos": 15,
+          "top1": 0.4666666666666667
+        },
+        "Great spotted woodpecker": {
+          "photos": 14,
+          "top1": 0.7142857142857143
+        },
+        "Great tit": {
+          "photos": 19,
+          "top1": 0.7894736842105263
+        },
+        "Grey heron": {
+          "photos": 30,
+          "top1": 0.7
+        },
+        "House sparrow": {
+          "photos": 14,
+          "top1": 0.5
+        },
+        "Mute swan": {
+          "photos": 30,
+          "top1": 0.6666666666666666
+        },
+        "Rock pigeon": {
+          "photos": 22,
+          "top1": 0.7272727272727273
+        }
+      },
+      "confusions": [
+        {
+          "espece": "House sparrow",
+          "predite": "Italian sparrow",
+          "nombre": 7
+        },
+        {
+          "espece": "Common starling",
+          "predite": "Spotless starling",
+          "nombre": 6
+        },
+        {
+          "espece": "Great cormorant",
+          "predite": "Pygmy cormorant",
+          "nombre": 4
+        },
+        {
+          "espece": "Rock pigeon",
+          "predite": "Unknown",
+          "nombre": 4
+        },
+        {
+          "espece": "Common blackbird",
+          "predite": "Red-billed chough",
+          "nombre": 3
+        }
+      ]
+    },
+    "comparaison": {
+      "seulement_a": 38,
+      "seulement_b": 1,
+      "p_value": 1.4551915228366852e-10
     }
   },
   "app": {
-    "test_europeen": {
-      "photos": 462,
-      "top1": 0.8658008658008658,
-      "top3": 0.935064935064935
+    "test_metz": {
+      "photos": 450,
+      "top1": 0.8266666666666667,
+      "top3": 0.8955555555555555
     },
-    "terrain_messin": {
-      "photos": 309,
-      "top1": 0.8705501618122977,
-      "top3": 0.9449838187702265
+    "test_autres": {
+      "photos": 2341,
+      "top1": 0.7496796240922683,
+      "top3": 0.8509184109354977
     },
-    "hors_catalogue": {
-      "photos": 48,
+    "terrain_metz": {
+      "photos": 315,
+      "top1": 0.7619047619047619,
+      "top3": 0.8634920634920635
+    },
+    "sans_oiseau": {
+      "photos": 22,
       "seuil": 0.5,
-      "part_sure": 0.1875
+      "part_sure": 0.045454545454545456
     },
-    "taille_onnx_mo": 44.32324
+    "taille_onnx_mo": 46.943563
   }
 }

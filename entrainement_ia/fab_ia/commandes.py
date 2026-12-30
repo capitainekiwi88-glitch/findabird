@@ -34,14 +34,19 @@ class ReglagesEntrainement:
 
 
 def commande_entrainement(r: ReglagesEntrainement) -> list[str]:
-    """Réentraîne la dernière couche à partir des poids européens (doc Birder : training_scripts.md)."""
+    """Réentraîne la dernière couche des poids européens, sans changer leurs classes.
+
+    Sans --reset-head, Birder garde la couche de sortie publiée (707 classes) et vérifie que
+    data/training contient exactement les mêmes classes (doc Birder : training_scripts.md,
+    et la recette « Intermediate training: fine-tuning » de training.md).
+    """
     return [
         PYTHON, "-m", "birder.scripts.train",
         "--network", r.reseau,
         "--tag", r.tag,
         "--pretrained",  # part des poids publiés <reseau>_<tag>, téléchargés s'ils sont absents
-        "--reset-head",  # recrée la couche de sortie : une sortie par espèce de data/training
-        "--freeze-body",  # gèle tout le réseau sauf cette couche de sortie...
+        "--allow-empty",  # accepte une classe sans photo d'apprentissage (espèce rare sur iNaturalist)
+        "--freeze-body",  # gèle tout le réseau sauf la couche de sortie...
         "--freeze-bn",  # ...y compris les statistiques de normalisation (BatchNorm) du corps
         "--size", str(r.taille),
         "--epochs", str(r.epoques),

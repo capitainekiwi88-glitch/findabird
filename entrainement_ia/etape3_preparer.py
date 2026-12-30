@@ -1,8 +1,8 @@
 """Étape 3 : répartir les photos en lots et les ranger comme Birder l'attend.
 
-Entrées : data/manifeste_brut.csv et data/photos/
+Entrées : data/manifeste_brut.csv, data/photos/ et config/catalogue.csv
 Sorties : resultats/manifeste.csv (le lot de chaque photo, versionné dans Git)
-          data/training, data/validation, data/testing, data/terrain, data/hors_catalogue
+          data/training, data/validation, data/testing, data/terrain
 Lancer  : py etape3_preparer.py
 """
 
@@ -17,17 +17,21 @@ def main() -> None:
     photos = [photo for photo in lire_manifeste(P.MANIFESTE_BRUT) if (P.DOSSIER_PHOTOS / photo.nom_fichier).exists()]
     repartir(photos, P.PART_VALIDATION, P.PART_TEST, P.GRAINE)
 
-    # Birder exige les mêmes espèces dans les lots d'apprentissage et de validation
+    # Les 20 espèces de Metz doivent être présentes partout : c'est sur elles qu'on juge le modèle
     for ensemble in ("training", "validation", "testing"):
         presentes = {photo.espece for photo in photos if photo.ensemble == ensemble}
         manquantes = [e.nom_francais for e in lire_especes(P.FICHIER_ESPECES) if e.label_modele not in presentes]
         if manquantes:
             raise SystemExit(f"Lot {ensemble} : aucune photo pour {manquantes}. Relancer les étapes 1 et 2.")
 
+    classes = [espece.label_modele for espece in lire_especes(P.FICHIER_CATALOGUE)]
+    apprises = {photo.espece for photo in photos if photo.ensemble == "training"}
+    print(f"  {len(apprises)} classes sur {len(classes)} ont au moins une photo d'apprentissage")
+
     ecrire_manifeste(photos, P.MANIFESTE)
-    compte = creer_jeux(photos, P.DOSSIER_PHOTOS, P.DOSSIER_DATA)
+    compte = creer_jeux(photos, P.DOSSIER_PHOTOS, P.DOSSIER_DATA, classes)
     for ensemble, nombre in sorted(compte.items()):
-        print(f"  data/{ensemble:15} {nombre:5} photos")
+        print(f"  data/{ensemble:15} {nombre:6} photos")
     print(f"Manifeste final : {P.MANIFESTE}")
 
 

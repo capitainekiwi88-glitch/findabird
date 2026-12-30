@@ -2,28 +2,38 @@ import numpy as np
 from birder.results.classification import Results
 
 from fab_ia.especes import Espece, equivalences
-from fab_ia.evaluation import comparer, meilleure_epoque, part_sure, restreindre, resumer, scores_dossier
+from fab_ia.evaluation import (
+    comparer,
+    fusionner_equivalents,
+    meilleure_epoque,
+    part_sure,
+    resumer,
+    scores_dossier,
+    sous_ensemble,
+)
 
 
-def test_restreindre_garde_seulement_nos_especes():
-    # photo 1 : vraie espèce A, mais le modèle préfère D (absente de notre liste)
-    # photo 2 : vraie espèce B, bien reconnue
-    sorties = np.array([[0.3, 0.1, 0.1, 0.5, 0.0], [0.1, 0.6, 0.2, 0.1, 0.0]], dtype=np.float32)
-    resultats = Results(["p1", "p2"], [0, 1], ["A", "B", "C", "D", "E"], sorties)
-    assert list(resultats.predictions) == [3, 1]
+def test_fusionner_les_classes_equivalentes():
+    # photo 1 : vraie espèce A ; le modèle hésite entre B et D, et D désigne la même espèce que A
+    # photo 2 : rangée sous D, elle compte comme une photo de A
+    sorties = np.array([[0.2, 0.35, 0.05, 0.4], [0.1, 0.1, 0.1, 0.7]], dtype=np.float32)
+    resultats = Results(["p1", "p2"], [0, 3], ["A", "B", "C", "D"], sorties)
+    assert list(resultats.predictions) == [3, 3]
 
-    filtre = restreindre(resultats, ["A", "B", "C"])
-    assert filtre.label_names == ["A", "B", "C"]
-    assert list(filtre.predictions) == [0, 1]  # D a disparu : A redevient le premier choix
-    assert np.allclose(filtre.output.sum(axis=1), 1)
+    fusion = fusionner_equivalents(resultats, {"D": "A"})
+    assert fusion.label_names == ["A", "B", "C"]
+    assert list(fusion.labels) == [0, 0]
+    assert list(fusion.predictions) == [0, 0]  # A : 0,2 + 0,4 = 0,6
+    assert float(fusion.accuracy) == 1.0
 
 
-def test_restreindre_compte_les_classes_equivalentes():
-    # vraie espèce A ; le modèle hésite entre B et D, et D désigne la même espèce que A
-    sorties = np.array([[0.2, 0.35, 0.05, 0.4]], dtype=np.float32)
-    resultats = Results(["p1"], [0], ["A", "B", "C", "D"], sorties)
-    assert list(restreindre(resultats, ["A", "B", "C"]).predictions) == [1]  # sans équivalence : B
-    assert list(restreindre(resultats, ["A", "B", "C"], {"D": "A"}).predictions) == [0]  # A : 0,2 + 0,4
+def test_sous_ensemble_garde_toutes_les_sorties():
+    sorties = np.array([[0.7, 0.2, 0.1], [0.2, 0.7, 0.1], [0.1, 0.2, 0.7]], dtype=np.float32)
+    resultats = Results(["p1", "p2", "p3"], [0, 1, 2], ["A", "B", "C"], sorties)
+    groupe = sous_ensemble(resultats, {"A", "C"})
+    assert len(groupe) == 2
+    assert groupe.label_names == ["A", "B", "C"]  # le modèle peut toujours répondre B
+    assert list(groupe.labels) == [0, 2]
 
 
 def test_equivalences_lues_dans_les_especes():

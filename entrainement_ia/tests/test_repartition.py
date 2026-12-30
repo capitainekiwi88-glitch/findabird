@@ -32,13 +32,13 @@ def test_une_seance_ne_traverse_jamais_deux_lots():
 
 def test_proportions_et_lots_fixes():
     photos = [photo(n, observateur=f"obs{n}") for n in range(3000)]
-    photos += [photo(10_000, origine="metz"), photo(10_001, origine="hors_catalogue")]
+    photos += [photo(10_000, origine="metz")]
     repartir(photos, 0.15, 0.15, graine=1)
 
     compte = Counter(p.ensemble for p in photos)
     assert 0.12 < compte["validation"] / 3000 < 0.18  # tirage au hasard : proportions approchées
     assert 0.12 < compte["testing"] / 3000 < 0.18
-    assert (compte["terrain"], compte["hors_catalogue"]) == (1, 1)
+    assert compte["terrain"] == 1  # les photos de Metz ne sont jamais apprises
 
 
 def test_une_photo_en_moins_ne_change_pas_les_autres():

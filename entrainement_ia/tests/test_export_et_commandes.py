@@ -44,13 +44,14 @@ def test_arrondi_comme_javascript():
     assert (arrondi_js(2.5), arrondi_js(291.84), arrondi_js(3.49)) == (3, 292, 3)
 
 
-def test_commande_entrainement_suit_le_rapport_10():
+def test_commande_entrainement_garde_les_707_classes():
     moyenne, ecart_type = (0.5248, 0.5372, 0.5086), (0.2135, 0.2103, 0.2622)
     reglages = ReglagesEntrainement(
         "regnet_y_1_6g", "eu-common", 256, 10, 32, 0.025, 0.1, 2, 2026, "cpu", moyenne, ecart_type
     )
     commande = commande_entrainement(reglages)
-    assert {"--pretrained", "--reset-head", "--freeze-body", "--freeze-bn"} <= set(commande)
+    assert {"--pretrained", "--allow-empty", "--freeze-body", "--freeze-bn"} <= set(commande)
+    assert "--reset-head" not in commande  # on garde la couche de sortie du modèle européen
     assert commande[commande.index("--size") + 1] == "256"
     assert commande[commande.index("--device") + 1] == "cpu"
     i = commande.index("--rgb-mean")  # la normalisation des poids de départ, pas celle par défaut de Birder

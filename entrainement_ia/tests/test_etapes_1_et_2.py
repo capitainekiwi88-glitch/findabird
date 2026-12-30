@@ -28,8 +28,10 @@ class FausseSource:
 def test_etape1_avec_une_autre_source():
     photos = etape1_collecter.collecter(FausseSource())
     origines = [p.origine for p in photos]
-    # 20 espèces cherchées en Europe et à Metz, 5 espèces hors catalogue cherchées à Metz
-    assert (origines.count("europe"), origines.count("metz"), origines.count("hors_catalogue")) == (20, 20, 5)
+    # 20 espèces de Metz cherchées en Europe et à Metz, les 686 autres oiseaux en révision, et « Unknown »
+    assert (origines.count("europe"), origines.count("metz")) == (20, 20)
+    assert (origines.count("revision"), origines.count("sans_oiseau")) == (686, 1)
+    assert len({p.espece for p in photos}) == 707  # toutes les classes du modèle européen
 
 
 def test_etape2_garde_les_images_lisibles(tmp_path):
@@ -42,3 +44,12 @@ def test_etape2_garde_les_images_lisibles(tmp_path):
     disponibles = telecharger_photos([photo(1), photo(2)], tmp_path, 0, telecharger=faux_telechargement)
     assert [p.photo_id for p in disponibles] == [1]
     assert not (tmp_path / "2.jpg").exists()
+
+
+def test_etape2_ecarte_les_images_animees(tmp_path):
+    def faux_telechargement(url: str, destination) -> None:
+        trames = [Image.new("RGB", (8, 8), couleur) for couleur in ("red", "blue")]
+        trames[0].save(destination, "GIF", save_all=True, append_images=trames[1:])
+
+    assert telecharger_photos([photo(1)], tmp_path, 0, telecharger=faux_telechargement) == []
+    assert not (tmp_path / "1.jpg").exists()

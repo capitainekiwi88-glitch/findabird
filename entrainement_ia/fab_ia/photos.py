@@ -23,8 +23,8 @@ class Photo:
     observateur: str  # identifiant iNaturalist du photographe
     date: str  # jour de l'observation, AAAA-MM-JJ
     distance_metz_km: float
-    origine: str  # « europe », « metz » ou « hors_catalogue »
-    ensemble: str = ""  # rempli à l'étape 3 : training, validation, testing, terrain ou hors_catalogue
+    origine: str  # « europe », « metz », « revision » ou « sans_oiseau »
+    ensemble: str = ""  # rempli à l'étape 3 : training, validation, testing ou terrain
 
     @property
     def nom_fichier(self) -> str:

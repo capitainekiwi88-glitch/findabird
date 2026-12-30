@@ -1,9 +1,15 @@
 """Étape 1 : chercher les photos sur iNaturalist.
 
-Entrées : config/especes.csv et config/hors_catalogue.csv
+Entrées : config/catalogue.csv (les 707 classes du modèle) et config/especes.csv (les 20 espèces de Metz)
 Sortie  : data/manifeste_brut.csv (une ligne par photo : espèce, auteur, licence, URL...)
-Durée   : environ 15 minutes (une requête par seconde au maximum)
+Durée   : environ 40 minutes (une requête par seconde au maximum)
 Lancer  : py etape1_collecter.py
+
+Trois sortes de photos :
+- les 20 espèces de Metz : beaucoup de photos d'Europe, réparties sur les 12 mois, plus les
+  photos prises près de Metz (lot « terrain », réservé à l'évaluation) ;
+- les 686 autres oiseaux : quelques photos de « révision », pour que le modèle ne les oublie pas ;
+- la classe « Unknown » : des photos sans oiseau (insectes, mammifères, plantes...).
 """
 
 import parametres as P
@@ -13,26 +19,35 @@ from fab_ia.photos import Photo, ecrire_manifeste, retirer_doublons
 
 # Europe : photos d'apprentissage, sans celles prises près de Metz, réparties sur les 12 mois
 EUROPE = Zone({"place_id": P.EUROPE_PLACE_ID}, exclure_metz=True, par_mois=True)
+# Révision : une seule requête par espèce (686 espèces : la répartition par mois serait trop longue)
+REVISION = Zone({"place_id": P.EUROPE_PLACE_ID}, exclure_metz=True)
 # Metz : cercle de 25 km autour de la ville, réservé à l'évaluation « terrain »
 METZ = Zone({"lat": P.METZ_LATITUDE, "lng": P.METZ_LONGITUDE, "radius": P.METZ_RAYON_KM})
 
 
 def collecter(source: SourcePhotos) -> list[Photo]:
+    metz = {espece.label_modele for espece in lire_especes(P.FICHIER_ESPECES)}
+    catalogue = lire_especes(P.FICHIER_CATALOGUE)
     photos: list[Photo] = []
-    print("Espèces du modèle :")
-    for espece in lire_especes(P.FICHIER_ESPECES):
-        europe = source.chercher(espece, EUROPE, P.PHOTOS_EUROPE_PAR_ESPECE, "europe")
-        metz = source.chercher(espece, METZ, P.PHOTOS_METZ_PAR_ESPECE, "metz")
-        print(f"  {espece.nom_francais:26} Europe : {len(europe):3}   Metz : {len(metz):3}")
-        if not europe:
-            print("  ATTENTION : aucune photo, vérifier le nom scientifique sur inaturalist.org")
-        photos += europe + metz
+    sans_photo: list[str] = []
+    for numero, espece in enumerate(catalogue, start=1):
+        if espece.label_modele in metz:
+            trouvees = source.chercher(espece, EUROPE, P.PHOTOS_EUROPE_PAR_ESPECE, "europe")
+            trouvees += source.chercher(espece, METZ, P.PHOTOS_METZ_PAR_ESPECE, "metz")
+        elif espece.label_modele == P.LABEL_SANS_OISEAU:
+            trouvees = source.chercher(espece, EUROPE, P.PHOTOS_SANS_OISEAU, "sans_oiseau")
+        else:
+            trouvees = source.chercher(espece, REVISION, P.PHOTOS_REVISION_PAR_ESPECE, "revision")
+        print(f"  {numero:3}/{len(catalogue)} {espece.nom_francais:40} {len(trouvees):4} photos")
+        if not trouvees:
+            sans_photo.append(espece.nom_francais)
+        photos += trouvees
 
-    print("Espèces hors catalogue (photos de la zone de Metz, jamais apprises) :")
-    for espece in lire_especes(P.FICHIER_HORS_CATALOGUE):
-        hors_catalogue = source.chercher(espece, METZ, P.PHOTOS_HORS_CATALOGUE_PAR_ESPECE, "hors_catalogue")
-        print(f"  {espece.nom_francais:26} {len(hors_catalogue):3}")
-        photos += hors_catalogue
+    if sans_photo:
+        print(f"{len(sans_photo)} classes sans aucune photo (espèces rares ou introuvables) : {sans_photo}")
+    manquantes_metz = [e for e in metz if not any(p.espece == e and p.origine == "europe" for p in photos)]
+    if manquantes_metz:
+        raise SystemExit(f"Aucune photo d'Europe pour {manquantes_metz} : vérifier config/especes.csv")
     return photos
 
 

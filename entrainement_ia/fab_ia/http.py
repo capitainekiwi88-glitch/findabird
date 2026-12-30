@@ -13,6 +13,8 @@ from pathlib import Path
 
 ENTETES = {"User-Agent": "FindAIBird-entrainement/1.0 (projet etudiant SAE 5.01)"}
 ESSAIS = 3
+ESSAIS_LIMITE_API = 6  # réponse 429 : l'API demande de ralentir, on attend plus longtemps
+PAUSE_LIMITE_API_S = 60
 
 
 def lire_json(url: str, parametres: dict | None = None) -> dict:
@@ -29,14 +31,16 @@ def telecharger(url: str, destination: Path) -> None:
 
 def _lire(url: str) -> bytes:
     """Lit une URL ; réessaie en cas de coupure réseau ou de serveur surchargé."""
-    for essai in range(1, ESSAIS + 1):
+    essai = 0
+    while True:
+        essai += 1
         try:
             requete = urllib.request.Request(url, headers=ENTETES)
             with urllib.request.urlopen(requete, timeout=30) as reponse:
                 return reponse.read()
         except (OSError, http.client.HTTPException) as erreur:  # coupure, délai dépassé, réponse tronquée
-            definitive = isinstance(erreur, urllib.error.HTTPError) and erreur.code < 500 and erreur.code != 429
-            if definitive or essai == ESSAIS:
+            limite = isinstance(erreur, urllib.error.HTTPError) and erreur.code == 429
+            definitive = isinstance(erreur, urllib.error.HTTPError) and erreur.code < 500 and not limite
+            if definitive or essai >= (ESSAIS_LIMITE_API if limite else ESSAIS):
                 raise
-            time.sleep(2**essai)  # 2 s puis 4 s avant de réessayer
-    raise RuntimeError("inaccessible")  # jamais atteint : la boucle renvoie ou lève une erreur
+            time.sleep(PAUSE_LIMITE_API_S if limite else 2**essai)  # 429 : 60 s ; sinon 2 s puis 4 s

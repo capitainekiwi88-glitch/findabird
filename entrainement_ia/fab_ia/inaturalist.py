@@ -1,4 +1,4 @@
-"""Recherche de photos d'oiseaux sur iNaturalist (API publique, sans compte).
+"""Recherche de photos sur iNaturalist (API publique, sans compte).
 
 Documentation de l'API : https://api.inaturalist.org/v1/docs/
 On ne garde que des observations de qualité « recherche » (espèce confirmée par
@@ -8,6 +8,10 @@ Attention : le paramètre `taxon_name` de l'API n'est pas une recherche exacte. 
 première collecte, « Pica pica » a renvoyé des pics, des sittelles et des pipits (voir
 docs/journal.md). On cherche donc l'identifiant exact de chaque espèce (`taxon_id`), puis
 on vérifie encore l'espèce de chaque observation reçue.
+
+La classe « Unknown » du modèle européen (photo sans oiseau reconnaissable) n'a pas de nom
+scientifique : pour elle, on cherche des photos d'autres êtres vivants (insectes,
+mammifères, plantes...).
 """
 
 import math
@@ -23,6 +27,8 @@ API_OBSERVATIONS = "https://api.inaturalist.org/v1/observations"
 API_TAXA = "https://api.inaturalist.org/v1/taxa"
 PAR_PAGE = 200  # maximum autorisé par l'API
 PAGES_MAX = 3  # on ne fouille pas plus loin que 600 observations par requête
+# Grands groupes d'iNaturalist utilisés pour la classe « Unknown » (tout sauf les oiseaux)
+SANS_OISEAU = "Mammalia,Insecta,Arachnida,Reptilia,Amphibia,Mollusca,Plantae,Fungi"
 
 
 @dataclass(frozen=True)
@@ -59,21 +65,40 @@ class INaturalist:
         self.max_par_observateur = max_par_observateur
         self.pause_s = pause_s
         self.lire_json = lire_json
-        self._identifiants: dict[str, int] = {}  # nom scientifique -> identifiant iNaturalist
+        self._taxons: dict[str, tuple[int, str] | None] = {}  # nom cherché -> (identifiant, nom actuel)
 
-    def identifiant(self, nom_scientifique: str) -> int:
-        """Identifiant iNaturalist de l'espèce qui porte exactement ce nom scientifique."""
-        if nom_scientifique not in self._identifiants:
-            reponse = self.lire_json(API_TAXA, {"q": nom_scientifique, "rank": "species", "per_page": 30})
+    def taxon(self, nom_scientifique: str) -> tuple[int, str] | None:
+        """(identifiant, nom actuel) du taxon qui porte exactement ce nom, ou None s'il est introuvable.
+
+        Le nom peut être un ancien nom (« synonyme ») : iNaturalist l'indique dans `matched_term`,
+        et on garde alors le nom actuel pour vérifier l'espèce des observations.
+        """
+        if nom_scientifique not in self._taxons:
+            reponse = self.lire_json(API_TAXA, {"q": nom_scientifique, "per_page": 30})
             time.sleep(self.pause_s)
-            exacts = [taxon["id"] for taxon in reponse.get("results", []) if taxon.get("name") == nom_scientifique]
-            if not exacts:
-                raise ValueError(f"espèce introuvable sur iNaturalist : {nom_scientifique}")
-            self._identifiants[nom_scientifique] = exacts[0]
-        return self._identifiants[nom_scientifique]
+            exacts = [
+                (taxon["id"], taxon["name"])
+                for taxon in reponse.get("results", [])
+                if nom_scientifique in (taxon.get("name"), taxon.get("matched_term"))
+            ]
+            self._taxons[nom_scientifique] = exacts[0] if exacts else None
+        return self._taxons[nom_scientifique]
 
     def chercher(self, espece: Espece, zone: Zone, nombre: int, origine: str) -> list[Photo]:
-        """Jusqu'à `nombre` photos d'une espèce dans une zone (une seule photo par observation)."""
+        """Jusqu'à `nombre` photos d'une espèce dans une zone (une seule photo par observation).
+
+        Renvoie une liste vide si l'espèce est introuvable sur iNaturalist.
+        """
+        if espece.nom_scientifique:
+            taxon = self.taxon(espece.nom_scientifique)
+            if taxon is None:
+                return []
+            filtre_taxon = {"taxon_id": taxon[0], "iconic_taxa": "Aves"}  # l'espèce et ses sous-espèces
+            nom_attendu = taxon[1]
+        else:
+            filtre_taxon = {"iconic_taxa": SANS_OISEAU}  # classe « Unknown »
+            nom_attendu = ""
+
         retenues: list[Photo] = []
         observations_vues: set[int] = set()
         par_observateur: dict[str, int] = {}
@@ -84,9 +109,9 @@ class INaturalist:
             quota = nombre // len(mois_a_parcourir) + (1 if rang < nombre % len(mois_a_parcourir) else 0)
             gardees_ce_mois = 0
             for page in range(1, PAGES_MAX + 1):
-                resultats = self._page(espece, zone, mois, page)
+                resultats = self._page(filtre_taxon, zone, mois, page)
                 for observation in resultats:
-                    photo = self.convertir(observation, espece, origine)
+                    photo = self.convertir(observation, espece, origine, nom_attendu)
                     if photo is None or photo.observation_id in observations_vues:
                         continue
                     if zone.exclure_metz and photo.distance_metz_km < self.rayon_metz_km:
@@ -103,10 +128,9 @@ class INaturalist:
                     break  # quota atteint ou plus aucune observation à lire
         return retenues
 
-    def _page(self, espece: Espece, zone: Zone, mois: int | None, page: int) -> list[dict]:
+    def _page(self, filtre_taxon: dict, zone: Zone, mois: int | None, page: int) -> list[dict]:
         parametres = {
-            "taxon_id": self.identifiant(espece.nom_scientifique),  # l'espèce et ses sous-espèces
-            "iconic_taxa": "Aves",
+            **filtre_taxon,
             "quality_grade": "research",
             "photos": "true",
             "photo_license": ",".join(self.licences),
@@ -120,18 +144,29 @@ class INaturalist:
         time.sleep(self.pause_s)  # politesse envers l'API (60 requêtes par minute au plus)
         return reponse.get("results", [])
 
-    def convertir(self, observation: dict, espece: Espece, origine: str) -> Photo | None:
-        """Transforme une observation de l'API en Photo, ou None si elle est inutilisable."""
-        espece_observee = (observation.get("taxon") or {}).get("name", "")
-        if not f"{espece_observee} ".startswith(f"{espece.nom_scientifique} "):
-            return None  # autre espèce : on ne fait pas confiance aveuglément à l'API
+    def convertir(
+        self, observation: dict, espece: Espece, origine: str, nom_attendu: str | None = None
+    ) -> Photo | None:
+        """Transforme une observation de l'API en Photo, ou None si elle est inutilisable.
+
+        `nom_attendu` : nom actuel de l'espèce sur iNaturalist (par défaut, son nom scientifique) ;
+        chaîne vide pour la classe « Unknown », qui accepte tout sauf un oiseau.
+        """
+        taxon = observation.get("taxon") or {}
+        nom_observe = taxon.get("name", "")
+        nom_attendu = espece.nom_scientifique if nom_attendu is None else nom_attendu
+        if nom_attendu:
+            if not f"{nom_observe} ".startswith(f"{nom_attendu} "):
+                return None  # autre espèce : on ne fait pas confiance aveuglément à l'API
+        elif not nom_observe or taxon.get("iconic_taxon_name") == "Aves":
+            return None  # la classe « Unknown » ne doit contenir aucun oiseau
         photo = next((p for p in observation.get("photos", []) if p.get("license_code") in self.licences), None)
         if photo is None or not observation.get("location"):
             return None
         latitude, longitude = (float(valeur) for valeur in observation["location"].split(","))
         return Photo(
             espece=espece.label_modele,
-            nom_scientifique=espece.nom_scientifique,
+            nom_scientifique=nom_observe if not nom_attendu else espece.nom_scientifique,
             observation_id=observation["id"],
             photo_id=photo["id"],
             url=photo["url"].replace("/square.", f"/{self.taille_photo}."),  # l'API donne la vignette

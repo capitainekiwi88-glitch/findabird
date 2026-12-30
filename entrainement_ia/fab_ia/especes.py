@@ -1,4 +1,4 @@
-"""Lecture de la liste des espèces (config/especes.csv et config/hors_catalogue.csv)."""
+"""Lecture des listes d'espèces (config/catalogue.csv : les 707 classes ; config/especes.csv : Metz)."""
 
 import csv
 from dataclasses import dataclass
@@ -8,7 +8,8 @@ from pathlib import Path
 @dataclass(frozen=True)
 class Espece:
     label_modele: str  # nom anglais exact d'une classe Birder « eu-common », ex. « Eurasian blue tit »
-    nom_scientifique: str  # sert à interroger iNaturalist ; c'est aussi l'id_oiseau du catalogue oiseaux.json (branche fatih)
+    # sert à interroger iNaturalist ; c'est aussi l'id_oiseau du catalogue oiseaux.json (branche fatih)
+    nom_scientifique: str
     nom_francais: str  # pour les affichages et la documentation
     # autres classes du modèle européen qui désignent la même espèce, séparées par « ; »
     # (ex. « Feral pigeon » pour « Rock pigeon » : Columba livia domestica est un Columba livia)
