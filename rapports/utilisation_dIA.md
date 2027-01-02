@@ -11,6 +11,8 @@ Tableau d'utilisation de l'IA pour chaque fonctionnalité, dans l'ordre chronolo
 | Documentation et rapports <br> (Fatih & Simon) | 0% - 10% | Toutes les rédactions ont été faites à la main, à l'exception du `README.md` qui a nécessité l'intervention de l'IA pour la correction de certains bugs et l'application de certains patchs. |
 |Adaptation des photos <br> (Fatih)|40%| Tout comme certaines fonctions précédemment décrites, les photos enregistrées sont formatées (réduction de la taille) et le code provient d'une autre application utilisant la même mécanique et qui avait impliquée une assistance d'IA, mais elle a été adaptée à la main pour notre application
 |Tests unitaires (Fatih et Simon) | 60% | Afin d'obtenir un data coverage convenable, d'assurer le bon fonctionnement de nos fonctions après les modifications, nous avons fait usage de l'IA pour optimiser nos tests (pour la partie application mais également pour la partie entraînement IA). Nous avons tout de même vérifier que ces tests étaient cohérents avec l'application et qu'il couvrait assez de situation critique
+| Architecture de l'application | 10% | Nous avons essayé un maximum de respecter les principes SOLID et notamment le Single Responsability Principle. Après avoir procédé manuellement, nous avons effectué une relecture assisté par IA afin d'avoir un résultat encore plus satisfaisant même si le résultat que nous avions été suffisant pour avoir un code lisible en diagonale.
+
 
 Résumé des prompts d'utilisation de l'IA (parmis les plus importants)
 

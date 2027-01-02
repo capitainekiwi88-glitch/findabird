@@ -13,5 +13,6 @@ module.exports = {
     'src/lib/sync/offline-sync-strategy.ts',
     'src/hooks/use-carnet-data.ts',
   ],
+  coverageReporters: ['text', 'text-summary', 'lcov', 'html', 'json-summary'],
   coverageThreshold: { global: { statements: 90, branches: 85, functions: 90, lines: 90 } },
 };

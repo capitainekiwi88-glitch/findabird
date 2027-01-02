@@ -14,7 +14,7 @@ carnet, carte communautaire, compte de sauvegarde, corrections de l'IA.
 
 --------------------------------------------------
 
-Dernier rapport* : 26/12/2026
+Dernier rapport : 26/12/2026
 
 * ./rapports/rapport_******
 

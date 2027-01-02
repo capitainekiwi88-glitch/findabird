@@ -1,7 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import * as ImageManipulator from 'expo-image-manipulator';
 
-import { getUserId, supabase } from '@/lib/supabase';
+import { getUserId, supabase } from '@/lib/data/supabase';
 
 // Les photos des observations :
 //  1. on réduit l'image (1024 px, JPEG léger) pour rester sous la limite gratuite de Supabase ;

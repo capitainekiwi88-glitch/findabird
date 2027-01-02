@@ -10,7 +10,7 @@ import { useColors } from '@/hooks/use-color-scheme';
 import { useSettings } from '@/hooks/use-settings';
 import { deleteUserData } from '@/lib/data/user-data';
 import { EXPORT_STRATEGIES, exportNotebook } from '@/lib/export/export-notebook';
-import { deleteAllPhotos } from '@/lib/photos';
+import { deleteAllPhotos } from '@/lib/data/photos';
 
 function goBack() {
   if (router.canGoBack()) {

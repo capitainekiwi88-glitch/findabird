@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { BirdAvatar } from '@/components/bird-avatar';
+import { BirdAvatar } from '@/components/ui/bird-avatar';
 import { useColors } from '@/hooks/use-color-scheme';
 import { getBirdsById } from '@/lib/data/catalog';
 

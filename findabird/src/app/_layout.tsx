@@ -3,7 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { AnimatedSplashOverlay } from '@/components/ui/animated-icon';
 import { startSync } from '@/lib/sync/sync-service';
 
 SplashScreen.preventAutoHideAsync();

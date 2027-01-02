@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { getObservations } from '@/lib/data/user-data';
-import { getLocalPhotoUri, getPhotoUri } from '@/lib/photos';
+import { getLocalPhotoUri, getPhotoUri } from '@/lib/data/photos';
 
 type Item = { id: string; uri: string };
 

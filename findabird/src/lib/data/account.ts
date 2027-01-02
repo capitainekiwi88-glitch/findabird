@@ -1,5 +1,5 @@
 import { removeLocal, writeLocal } from '@/lib/data/local-store';
-import { getUserId, supabase } from '@/lib/supabase';
+import { getUserId, supabase } from '@/lib/data/supabase';
 import { clearQueue } from '@/lib/sync/sync-queue';
 import { syncNow } from '@/lib/sync/sync-service';
 

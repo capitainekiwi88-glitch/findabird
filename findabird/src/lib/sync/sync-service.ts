@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 import { saveCatalog } from '@/lib/data/catalog';
 import { readLocal, removeLocal, writeLocal } from '@/lib/data/local-store';
 import { CATALOG_TABLES } from '@/lib/data/types';
-import { getUserId, supabase } from '@/lib/supabase';
+import { getUserId, supabase } from '@/lib/data/supabase';
 
 import { OfflineSyncStrategy } from './offline-sync-strategy';
 import { getQueue, removeFromQueue } from './sync-queue';

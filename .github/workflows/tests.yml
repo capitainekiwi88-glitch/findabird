@@ -1,0 +1,50 @@
+# À chaque push et à chaque pull request : lance les tests, vérifie la couverture
+# et publie un rapport (résumé dans l'onglet Actions + rapport HTML à télécharger).
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: findabird   # le projet est dans le dossier findabird/ du dépôt
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: findabird/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lancer les tests avec la couverture
+        run: npm run test:coverage -- --ci
+
+      - name: Résumé de la couverture (onglet Actions)
+        if: always()
+        run: |
+          node - <<'JS'
+          const fs = require('fs');
+          if (!fs.existsSync('coverage/coverage-summary.json')) process.exit(0);
+          const t = require('./coverage/coverage-summary.json').total;
+          const noms = { statements: 'Instructions', branches: 'Branches', functions: 'Fonctions', lines: 'Lignes' };
+          const lignes = ['## Couverture des tests', '', '| Mesure | Couverture |', '|---|---|'];
+          for (const k of Object.keys(noms)) lignes.push(`| ${noms[k]} | ${t[k].pct} % (${t[k].covered}/${t[k].total}) |`);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lignes.join('\n') + '\n');
+          JS
+
+      - name: Garder le rapport HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-couverture
+          path: findabird/coverage/
+          retention-days: 30

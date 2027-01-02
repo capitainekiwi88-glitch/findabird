@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { BirdAvatar } from '@/components/bird-avatar';
+import { BirdAvatar } from '@/components/ui/bird-avatar';
 import { useColors } from '@/hooks/use-color-scheme';
 import type { Bird } from '@/lib/data/types';
 

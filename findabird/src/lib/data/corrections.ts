@@ -2,7 +2,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as Crypto from 'expo-crypto';
 
-import { getUserId, supabase } from '@/lib/supabase';
+import { getUserId, supabase } from '@/lib/data/supabase';
 
 // Quand l'IA se trompe, l'utilisateur choisit la bonne espèce. On envoie à Supabase :
 //  - la photo (bucket "observations", dossier <user>/corrections/),

@@ -1,4 +1,3 @@
-// Petites fonctions sur les dates : statistiques, défi de la semaine, en-tête du profil.
 
 const MONTHS = [
   'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
