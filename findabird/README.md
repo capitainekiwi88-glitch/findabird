@@ -1,56 +1,98 @@
-# Welcome to your Expo app 👋
+# Notes techniques
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Ce que l'on fait souvent, ou ce qu'il faut savoir avant de toucher au code.
 
-## Get started
+## Comment les données circulent
 
-1. Install dependencies
+L'appli lit et écrit toujours **sur le téléphone** (SQLite), tout de suite et même sans réseau. Chaque modification est aussi notée dans une file d'attente, gardée sur le téléphone. Dès qu'il y a du réseau, un service l'envoie à Supabase. Rien n'est perdu si l'appli est fermée.
 
-   ```bash
-   npm install
+Le catalogue (oiseaux, badges, défis) fait le chemin inverse : il est livré avec l'appli (`assets/data/`), puis remplacé par la copie de Supabase quand elle existe.
+
+Le pattern Strategy est utilisé pour la synchronisation (hors ligne / Supabase), l'export du carnet (CSV / JSON) et les règles des badges.
+
+## Brancher Supabase
+
+Sans configuration, l'appli marche à 100 % en local. C'est voulu, il n'y a pas d'erreur.
+
+1. Créer un projet sur database.new (région d'Europe).
+2. SQL Editor : lancer dans cet ordre `supabase/schema.sql`, `supabase/catalogue.sql`, puis :
+   - `supabase/photos.sql` : dossier privé des photos (une par observation) ;
+   - `supabase/communaute.sql` : fonction qui donne à la carte les observations des autres (partagées, position arrondie) ;
+   - `supabase/corrections.sql` : table des corrections d'espèce faites par les utilisateurs.
+3. Authentication > Sign In / Providers : activer *Allow anonymous sign-ins*.
+4. Créer `.env.local` à côté de `package.json` (pas de guillemets, pas d'espace autour du `=`) :
+
+   ```
+   EXPO_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxx
    ```
 
-2. Start the app
+5. Relancer : `npx expo start --dev-client --clear`
 
-   ```bash
-   npx expo start
-   ```
+Chaque membre crée son propre `.env.local`. Il ne se pousse **jamais** sur Git. Ne jamais mettre la clé « secret » dans l'appli.
 
-In the output, you'll find options to open the app in a
+Si ça ne marche pas, la console Expo affiche « Envoi refusé pour la table… » avec la cause. Dans Supabase, *Authentication > Users* doit montrer un utilisateur anonyme après le premier lancement.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Photos et corrections
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- Une photo est réduite (1024 px, JPEG), gardée sur le téléphone, puis envoyée à Supabase Storage (`<utilisateur>/<observation>.jpg`). Les envois ratés repartent au lancement (`uploadPendingPhotos`).
+- Quand l'IA se trompe, l'utilisateur choisit la bonne espèce : la photo et l'espèce vont dans `correction` (+ Storage, dossier `corrections/`).
+- Récupérer ces photos pour réentraîner le modèle : `py outils/exporter_corrections.py` (clé « secret » en variable d'environnement, jamais dans l'appli). Elles sont rangées par espèce ; à trier avant usage.
 
-## Get a fresh project
+## Tests
 
-When you're ready, run:
+`npm test` lance Jest (règles, données locales, synchronisation, hook du carnet). `npm run test:coverage` affiche la couverture. Voir `TESTS.md`.
 
-```bash
-npm run reset-project
+## Modifier le catalogue des oiseaux
+
+Les fichiers de `assets/data/` (`oiseaux.json`, `badges.json`, `defis.json`) sont la référence. Ne pas modifier les tables à la main dans Supabase.
+
+```powershell
+py generer_sql.py
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Puis recoller `supabase/catalogue.sql` dans le SQL Editor.
 
-### Other setup steps
+Si le modèle d'IA change :
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```powershell
+py export_assets.py
+py generer_oiseaux.py
+py generer_sql.py
+```
 
-## Learn more
+Les noms français viennent des listes BirdNET, via le nom scientifique (nom anglais du modèle → nom scientifique → nom français). 101 noms ont été écrits à la main (tableau `ALIAS` de `generer_oiseaux.py`) : à relire sur Oiseaux.net ou Avibase.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Quand recompiler
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- Code JS/TS modifié : rien à faire, l'appli se recharge.
+- Fichier de config ou `.env.local` modifié : `npx expo start --dev-client --clear`.
+- Librairie native ajoutée ou mise à jour (`expo-sqlite`, `expo-network`, `expo-sharing`, `expo-crypto`, `react-native-svg`, ONNX…) : `npm install`, puis
+  ```powershell
+  npx expo prebuild --clean --platform android
+  npx expo run:android
+  ```
+- Ajouter une librairie : toujours `npx expo install <nom>` (pas `npm install`), pour avoir la version compatible avec notre SDK.
 
-## Join the community
+## Organisation de `src/`
 
-Join our community of developers creating universal apps.
+```
+app/(tabs)/   les 5 onglets (index, explore, identifier, carte, profil)
+app/reglages  la page Réglages, au-dessus des onglets
+components/   dessiner ce qu'on leur donne, rien d'autre
+hooks/        rassembler les données d'un écran
+lib/rules/    calculs (stats, badges, défi), sans lire ni écrire
+lib/data/     lecture et écriture locale (profil, réglages, observations)
+lib/sync/     file d'attente et stratégies d'envoi
+lib/export/   export du carnet
+lib/photos, lib/corrections   photos et corrections (stockage Supabase)
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Chaque couche ne connaît que celle du dessous : un écran ne sait pas que SQLite existe.
+
+## Provisoire
+
+- Profil de démonstration « Camille Martin » (212 observations), installé au premier lancement : `src/lib/data/demo.ts`, appelé dans `src/app/_layout.tsx`. À retirer quand l'appli enregistre de vraies observations.
+- Comptes Supabase anonymes par défaut ; l'écran « Mon compte » permet de les relier à un e-mail pour retrouver son carnet.
+- 20 badges sur 24 et un seul défi : exemples à valider en équipe.
+- « Supprimer mes données » efface les lignes et les photos, pas le compte Supabase ni les corrections envoyées pour l'IA.
