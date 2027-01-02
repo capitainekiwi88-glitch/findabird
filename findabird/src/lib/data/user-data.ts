@@ -42,8 +42,8 @@ export function saveProfile(profile: Profile): void {
 
 function createEmptyProfile(): Profile {
   const profile: Profile = {
-    nom_user: 'Mon profil',
-    titre_user: 'Observateur',
+    nom_user: 'Utilisateur',
+    titre_user: 'Observatrice',
     date_inscription_user: new Date().toISOString().slice(0, 10), // AAAA-MM-JJ
   };
   saveProfile(profile);
@@ -102,4 +102,15 @@ export function deleteUserData(): void {
   clearQueue(); // ce qui attendait n'a plus de raison de partir
   requestWipe(); // la base sera vidée à la prochaine synchronisation
   createEmptyProfile(); // on repart tout de suite avec un profil vide
+}
+
+// Correction IA
+
+export function changeObservationBird(observationId: string, birdId: string): void {
+  const list = getObservations().map((o) =>
+    o.id_observation === observationId ? { ...o, id_oiseau: birdId, score_observation: null } : o,
+  );
+  writeLocal('observation', list);
+  const changed = list.find((o) => o.id_observation === observationId);
+  if (changed) queueForSync('observation', changed.id_observation, changed);
 }

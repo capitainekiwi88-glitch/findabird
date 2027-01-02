@@ -1,30 +1,48 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { HeroCard } from '@/components/home/hero-card';
-import { ObservationRow } from '@/components/home/observation-row';
 import { SectionHeader } from '@/components/home/section-header';
-import { Frequency, SpeciesCard } from '@/components/home/species-card';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-color-scheme';
+import { useCarnetData } from '@/hooks/use-carnet-data';
+
+import { BirdAvatar } from '@/components/bird-avatar';
 
 
-// Données de tests (bientot sur Supabase)
-const PROBABLE: { id: string; name: string; frequency: Frequency; image: any }[] = [
-  { id: '1', name: 'Rouge-gorge familier', frequency: 'very-frequent', image: require('@/assets/images/birds/rouge-gorge-familier.png') },
-  { id: '2', name: 'Mésange charbonnière', frequency: 'frequent', image: require('@/assets/images/birds/mesange-charbonniere.png') },
-  { id: '3', name: 'Martin-pêcheur', frequency: 'rare', image: require('@/assets/images/birds/martin-pecheur-deurope.png') },
-];
+const GITHUB_URL = 'https://github.com/capitainekiwi88-glitch/findabird';
 
-const LAST_OBS = [
-  { id: '1', name: 'Mésange bleue', meta: "Aujourd'hui, 8 h 12, au jardin", image: require('@/assets/images/birds/mesange-bleue.png') },
-  { id: '2', name: 'Merle noir', meta: 'Hier, 18 h 40, parc des Saules', image: require('@/assets/images/birds/merle-noir.png') },
-];
+function showDevNotification() {
+  Alert.alert(
+    'Find AI Bird est en développement',
+    "Suivez l'avancement du projet et le code source sur GitHub.",
+    [
+      { text: 'Plus tard', style: 'cancel' },
+      {
+        text: 'Ouvrir GitHub',
+        onPress: () =>
+          Linking.openURL(GITHUB_URL).catch(() =>
+            Alert.alert('Impossible d\'ouvrir le lien', GITHUB_URL),
+          ),
+      },
+    ],
+  );
+}
+
+const formatDateFR = (date: Date = new Date()) => {
+  const formatted = new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(date);
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+};
 
 export default function HomeScreen() {
   const colors = useColors();
+  const { firstName, recent } = useCarnetData();
 
   return (
     <SafeAreaView edges={['top']} style={[styles.safeArea, { backgroundColor: colors.background }]}>
@@ -35,13 +53,20 @@ export default function HomeScreen() {
         {/* En-tête */}
         <View style={styles.header}>
           <View>
-            <Text style={[styles.date, { color: colors.textSecondary }]}>Jeudi 17 septembre</Text>
-            <Text style={[styles.greeting, { color: colors.text }]}>Bonjour Camille</Text>
+            <Text style={[styles.date, { color: colors.textSecondary }]}>
+            {formatDateFR()}
+          </Text>
+            <Text style={[styles.greeting, { color: colors.text }]}>Bonjour {firstName}</Text>
           </View>
-          <View style={[styles.bell, { backgroundColor: colors.surface }]}>
+          <Pressable
+            onPress={showDevNotification}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Notifications"
+            style={[styles.bell, { backgroundColor: colors.surface }]}>
             <Ionicons name="notifications-outline" size={20} color={colors.text} />
             <View style={[styles.bellDot, { backgroundColor: colors.accent }]} />
-          </View>
+          </Pressable>
         </View>
 
         {/* Hero */}
@@ -49,35 +74,29 @@ export default function HomeScreen() {
           onPhoto={() => router.push('/identifier')}
         />
 
-        {/* Probables cette semaine */}
-        <View style={styles.section}>
-          <SectionHeader
-            title="Probables cette semaine"
-            subtitle="Selon votre position et la saison"
-            onSeeAll={() => router.push('/explore')}
-          />
-        </View>
-        <FlatList
-          horizontal
-          data={PROBABLE}
-          keyExtractor={(i) => i.id}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.carousel}
-          style={styles.carouselBleed}
-          renderItem={({ item }) => (
-            <SpeciesCard name={item.name} image={item.image} frequency={item.frequency} />
-          )}
-        />
-
+        
         {/* Dernières observations */}
         <View style={styles.section}>
           <SectionHeader title="Vos dernières observations" />
         </View>
         <View style={[styles.listCard, { backgroundColor: colors.surface }]}>
-          {LAST_OBS.map((obs, index) => (
+          {recent.length === 0 && (
+            <Text style={[styles.empty, { color: colors.textSecondary }]}>
+              Aucune observation pour l'instant. Identifiez votre premier oiseau !
+            </Text>
+          )}
+          {recent.map((obs, index) => (
             <View key={obs.id}>
               {index > 0 && <View style={[styles.separator, { backgroundColor: colors.background }]} />}
-              <ObservationRow name={obs.name} meta={obs.meta} image={obs.image} />
+              <View style={styles.row}>
+                <View style={[styles.avatar, { backgroundColor: colors.background }]}>
+                  <BirdAvatar colors={obs.colors} size={40} />
+                </View>
+                <View style={styles.rowText}>
+                  <Text style={[styles.rowName, { color: colors.text }]}>{obs.name}</Text>
+                  <Text style={[styles.rowMeta, { color: colors.textSecondary }]}>{obs.when}</Text>
+                </View>
+              </View>
             </View>
           ))}
         </View>
@@ -100,4 +119,10 @@ const styles = StyleSheet.create({
   carousel: { paddingHorizontal: 20, gap: 10 },
   listCard: { borderRadius: 20, overflow: 'hidden' },
   separator: { height: 1, marginHorizontal: 12 },
+  empty: { padding: 16, fontSize: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
+  avatar: { width: 52, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  rowText: { flex: 1 },
+  rowName: { fontSize: 15, fontWeight: '700' },
+  rowMeta: { fontSize: 12, marginTop: 2 },
 });

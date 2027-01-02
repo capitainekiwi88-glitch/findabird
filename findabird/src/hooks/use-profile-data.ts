@@ -37,13 +37,10 @@ function loadProfileData() {
 export function useProfileData() {
   const [data, setData] = useState(loadProfileData);
 
-  // On relit les données chaque fois que l'écran revient au premier plan
-  // (par exemple après une identification, ou au retour des réglages).
-  useFocusEffect(
-    useCallback(() => {
-      setData(loadProfileData());
-    }, []),
-  );
+  const reload = useCallback(() => setData(loadProfileData()), []);
 
-  return data;
+  // On relit les données chaque fois que l'écran revient au premier plan.
+  useFocusEffect(reload);
+
+  return { ...data, reload };
 }

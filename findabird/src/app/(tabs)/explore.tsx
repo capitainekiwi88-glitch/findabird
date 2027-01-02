@@ -3,194 +3,91 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import {
   FlatList,
-  Image,
   Modal,
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
   View,
   useWindowDimensions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { BirdAvatar } from "@/components/bird-avatar";
+import { SpeciesPhotos } from "@/components/species-photos";
 import { BottomTabInset } from "@/constants/theme";
 import { useColors } from "@/hooks/use-color-scheme";
+import {
+  formatDayFR,
+  normalizeText,
+  useCarnetData,
+  type CarnetSpecies,
+} from "@/hooks/use-carnet-data";
 
-/* ---------------- Données de test (bientôt Supabase) ---------------- */
-type Habitat = "garden" | "forest" | "wetland";
-type Filter = "all" | Habitat;
-type Species = {
-  id: string;
-  name: string;
-  latin: string;
-  habitats: Habitat[];
-  image: any;
-  discovered: boolean;
-  firstSeen?: string;
-  count?: number;
-  likelihood?: string;
-};
-
-const SEEN = 48; // espèces déjà observées
-const GOAL = 60; // objectif de la saison
-const PROBABLE = 4; // espèces « très probables » autour de chez soi
-const START_DATE = "2 mars 2026";
-const SEGMENTS = 10;
-
-const HABITAT_LABEL: Record<Habitat, string> = {
-  garden: "Jardin",
-  forest: "Forêt",
-  wetland: "Zones humides",
-};
+type Filter = "all" | "seen" | "todo";
 const FILTERS: { key: Filter; label: string }[] = [
   { key: "all", label: "Toutes" },
-  { key: "garden", label: "Jardin" },
-  { key: "forest", label: "Forêt" },
-  { key: "wetland", label: "Zones humides" },
-];
-
-const SPECIES: Species[] = [
-  {
-    id: "1",
-    name: "Mésange bleue",
-    latin: "Cyanistes caeruleus",
-    habitats: ["garden", "forest"],
-    image: require("@/assets/images/birds/mesange-bleue.png"),
-    discovered: true,
-    firstSeen: "2 mars 2026",
-    count: 14,
-  },
-  {
-    id: "2",
-    name: "Rouge-gorge",
-    latin: "Erithacus rubecula",
-    habitats: ["garden", "forest"],
-    image: require("@/assets/images/birds/rouge-gorge-familier.png"),
-    discovered: true,
-    firstSeen: "9 mars 2026",
-    count: 9,
-  },
-  {
-    id: "3",
-    name: "Merle noir",
-    latin: "Turdus merula",
-    habitats: ["garden", "forest"],
-    image: require("@/assets/images/birds/merle-noir.png"),
-    discovered: true,
-    firstSeen: "2 mars 2026",
-    count: 21,
-  },
-  {
-    id: "4",
-    name: "Chardonneret",
-    latin: "Carduelis carduelis",
-    habitats: ["garden"],
-    image: require("@/assets/images/birds/chardonneret-elegant.png"),
-    discovered: true,
-    firstSeen: "21 mars 2026",
-    count: 4,
-  },
-  // Remplace l'image de la sittelle quand tu l'auras
-  {
-    id: "5",
-    name: "Sittelle",
-    latin: "Sitta europaea",
-    habitats: ["forest"],
-    image: require("@/assets/images/birds/mesange-azuree.png"),
-    discovered: true,
-    firstSeen: "4 avril 2026",
-    count: 3,
-  },
-  {
-    id: "6",
-    name: "Pinson",
-    latin: "Fringilla coelebs",
-    habitats: ["garden", "forest"],
-    image: require("@/assets/images/birds/pinson-des-arbres.png"),
-    discovered: true,
-    firstSeen: "12 avril 2026",
-    count: 7,
-  },
-  {
-    id: "7",
-    name: "Martin-pêcheur d’Europe",
-    latin: "Alcedo atthis",
-    habitats: ["wetland"],
-    image: require("@/assets/images/birds/martin-pecheur-deurope.png"),
-    discovered: false,
-    likelihood: "moyenne",
-  },
-  {
-    id: "8",
-    name: "Loriot d’Europe",
-    latin: "Oriolus oriolus",
-    habitats: ["forest", "wetland"],
-    image: require("@/assets/images/birds/loriot-deurope.png"),
-    discovered: false,
-    likelihood: "élevée",
-  },
-  {
-    id: "9",
-    name: "Moineau domestique",
-    latin: "Passer domesticus",
-    habitats: ["garden"],
-    image: require("@/assets/images/birds/moineau-domestique.png"),
-    discovered: false,
-    likelihood: "élevée",
-  },
+  { key: "seen", label: "Observées" },
+  { key: "todo", label: "À découvrir" },
 ];
 
 const COLS = 3;
 const GAP = 10;
+const PAGE = 24; // nombre de cartes affichées, puis 24 de plus quand on arrive en bas
 const BLUE = "#4455CC";
 
 /* ---------------- La page ---------------- */
 export default function CarnetScreen() {
   const colors = useColors();
   const { width } = useWindowDimensions();
+  const { species, seenCount, since } = useCarnetData();
   const [filter, setFilter] = useState<Filter>("all");
-  const [selected, setSelected] = useState<Species | null>(null);
+  const [selected, setSelected] = useState<CarnetSpecies | null>(null);
+  const [visible, setVisible] = useState(PAGE);
+  const [query, setQuery] = useState("");
 
   const cardW = Math.floor((width - 40 - GAP * (COLS - 1)) / COLS);
-  const data = useMemo(
-    () =>
-      SPECIES.filter((s) => filter === "all" || s.habitats.includes(filter)),
-    [filter],
-  );
-  const filled = Math.round((SEEN / GOAL) * SEGMENTS);
+  const filtered = useMemo(() => {
+    const q = normalizeText(query.trim());
+    return species.filter(
+      (s) =>
+        (filter === "all" || (filter === "seen" ? s.discovered : !s.discovered)) &&
+        (q === "" || s.search.includes(q)),
+    );
+  }, [species, filter, query]);
+  // On n'affiche qu'une partie de la liste, le reste vient en descendant.
+  const data = useMemo(() => filtered.slice(0, visible), [filtered, visible]);
 
   const header = (
     <View style={styles.headerWrap}>
       <Text style={[styles.title, { color: colors.text }]}>Mon carnet</Text>
       <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-        {SEEN} espèces depuis le {START_DATE}
+        {since
+          ? `${seenCount} espèce${seenCount > 1 ? "s" : ""} depuis le ${since}`
+          : "Aucune espèce observée pour l'instant"}
       </Text>
 
-      {/* Objectif de la saison */}
-      <View style={[styles.goalCard, { backgroundColor: colors.surface }]}>
-        <View style={styles.goalTop}>
-          <Text style={[styles.goalTitle, { color: colors.text }]}>
-            Objectif de la saison
-          </Text>
-          <Text style={styles.goalCount}>
-            {SEEN} / {GOAL}
-          </Text>
-        </View>
-        <View style={styles.segments}>
-          {Array.from({ length: SEGMENTS }).map((_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.segment,
-                { backgroundColor: i < filled ? BLUE : colors.background },
-              ]}
-            />
-          ))}
-        </View>
-        <Text style={[styles.goalText, { color: colors.textSecondary }]}>
-          Il vous manque {GOAL - SEEN} espèces, dont {PROBABLE} très probables
-          autour de chez vous.
-        </Text>
+      {/* Recherche */}
+      <View style={[styles.searchBox, { backgroundColor: colors.surface }]}>
+        <Ionicons name="search" size={18} color={colors.textSecondary} />
+        <TextInput
+          value={query}
+          onChangeText={(text) => {
+            setQuery(text);
+            setVisible(PAGE);
+          }}
+          placeholder="Rechercher un oiseau"
+          placeholderTextColor={colors.textSecondary}
+          autoCorrect={false}
+          autoCapitalize="none"
+          returnKeyType="search"
+          style={[styles.searchInput, { color: colors.text }]}
+        />
+        {query.length > 0 && (
+          <Pressable onPress={() => setQuery("")} hitSlop={10}>
+            <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
+          </Pressable>
+        )}
       </View>
 
       {/* Filtres */}
@@ -200,7 +97,10 @@ export default function CarnetScreen() {
           return (
             <Pressable
               key={f.key}
-              onPress={() => setFilter(f.key)}
+              onPress={() => {
+                setFilter(f.key);
+                setVisible(PAGE);
+              }}
               style={[
                 styles.chip,
                 { backgroundColor: active ? colors.text : colors.surface },
@@ -237,6 +137,15 @@ export default function CarnetScreen() {
           { paddingBottom: BottomTabInset + 24 },
         ]}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        onEndReachedThreshold={0.5}
+        onEndReached={() =>
+          setVisible((v) => (v < filtered.length ? v + PAGE : v))
+        }
+        initialNumToRender={9}
+        maxToRenderPerBatch={9}
+        windowSize={5}
+        removeClippedSubviews
         ListEmptyComponent={
           <Text
             style={{
@@ -245,7 +154,7 @@ export default function CarnetScreen() {
               marginTop: 24,
             }}
           >
-            Aucune espèce dans cette catégorie.
+            {query ? "Aucun oiseau ne correspond à la recherche." : "Aucune espèce dans cette catégorie."}
           </Text>
         }
         renderItem={({ item }) => (
@@ -277,13 +186,12 @@ export default function CarnetScreen() {
                 },
               ]}
             >
-              <Image
-                source={item.image}
-                style={[
-                  styles.img,
-                  !item.discovered && { tintColor: "#C5CBDA" },
-                ]}
-              />
+              {/* Une espèce pas encore vue : une simple icône (un SVG par espèce serait trop lourd). */}
+              {item.discovered ? (
+                <BirdAvatar colors={item.colors} size={Math.floor(cardW * 0.8)} />
+              ) : (
+                <Ionicons name="help" size={Math.floor(cardW * 0.4)} color="#C5CBDA" />
+              )}
             </View>
             <Text
               numberOfLines={1}
@@ -295,7 +203,7 @@ export default function CarnetScreen() {
                 },
               ]}
             >
-              {item.discovered ? item.name : "À découvrir"}
+              {item.name}
             </Text>
           </Pressable>
         )}
@@ -329,91 +237,48 @@ export default function CarnetScreen() {
                     { backgroundColor: colors.background },
                   ]}
                 >
-                  <Image
-                    source={selected.image}
-                    style={[
-                      styles.bigImg,
-                      !selected.discovered && { tintColor: "#C5CBDA" },
-                    ]}
+                  <BirdAvatar
+                    colors={selected.discovered ? selected.colors : null}
+                    size={104}
                   />
                 </View>
 
                 <Text style={[styles.sheetTitle, { color: colors.text }]}>
-                  {selected.discovered ? selected.name : "Espèce à découvrir"}
+                  {selected.name}
                 </Text>
-                {selected.discovered && (
-                  <Text style={[styles.latin, { color: colors.textSecondary }]}>
-                    {selected.latin}
-                  </Text>
-                )}
-
-                <View style={styles.habitats}>
-                  {selected.habitats.map((h) => (
-                    <View
-                      key={h}
-                      style={[
-                        styles.habitat,
-                        { backgroundColor: colors.background },
-                      ]}
-                    >
-                      <Text
-                        style={[styles.habitatText, { color: colors.text }]}
-                      >
-                        {HABITAT_LABEL[h]}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
+                <Text style={[styles.latin, { color: colors.textSecondary }]}>
+                  {selected.id}
+                </Text>
 
                 <View style={styles.infos}>
                   {selected.discovered ? (
                     <>
                       <InfoRow
                         label="Première observation"
-                        value={selected.firstSeen ?? "—"}
+                        value={formatDayFR(selected.firstSeen)}
                       />
                       <InfoRow
                         label="Observations"
-                        value={String(selected.count ?? 0)}
+                        value={String(selected.count)}
                       />
                     </>
                   ) : (
-                    <>
-                      <InfoRow
-                        label="Probabilité autour de chez vous"
-                        value={selected.likelihood ?? "—"}
-                      />
-                      <InfoRow label="Statut" value="Pas encore observée" />
-                    </>
+                    <InfoRow label="Statut" value="Pas encore observée" />
                   )}
                 </View>
 
-                {selected.discovered ? (
-                  <Pressable
-                    style={styles.primary}
-                    onPress={() => {
-                      setSelected(null);
-                      router.push("/carte");
-                    }}
-                  >
-                    <Ionicons name="map-outline" size={20} color="#fff" />
-                    <Text style={styles.primaryText}>Voir sur la carte</Text>
-                  </Pressable>
-                ) : (
-                  <Pressable
-                    style={styles.primary}
-                    onPress={() => {
-                      setSelected(null);
-                      router.push("/identifier");
-                    }}
-                  >
-                    <Ionicons name="camera-outline" size={20} color="#fff" />
-                    <Text style={styles.primaryText}>Identifier un oiseau</Text>
-                  </Pressable>
+                {selected.discovered && (
+                  <SpeciesPhotos
+                    speciesId={selected.id}
+                    textColor={colors.text}
+                  />
                 )}
+
+                
               </>
             )}
           </Pressable>
+
         </Pressable>
       </Modal>
     </SafeAreaView>
@@ -433,6 +298,15 @@ export default function CarnetScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1 },
+  searchBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    height: 44,
+  },
+  searchInput: { flex: 1, fontSize: 15, paddingVertical: 0 },
   content: { paddingHorizontal: 20, gap: GAP },
 
   headerWrap: { gap: 14, paddingTop: 8, paddingBottom: 6 },

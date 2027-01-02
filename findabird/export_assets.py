@@ -1,3 +1,6 @@
+# ATTENTION : exporte le modèle européen d'ORIGINE (pas le réentraîné).
+# Le modèle de l'app est produit par entrainement_ia/etape6_exporter.py
+
 import json, os, shutil, torch
 import birder.common.fs_ops as fs_ops
 

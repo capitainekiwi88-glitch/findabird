@@ -1,18 +1,25 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useMemo } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { BirdAvatar } from '@/components/bird-avatar';
 import { useColors } from '@/hooks/use-color-scheme';
+import { getBirdsById } from '@/lib/data/catalog';
 
 type Props = { onPhoto: () => void };
 
+// L'oiseau de la carte : le rouge-gorge, dessiné avec le gabarit SVG et ses couleurs du catalogue.
+const HERO_BIRD_ID = 'Erithacus rubecula';
+
 export function HeroCard({ onPhoto }: Props) {
   const colors = useColors();
+  const birdColors = useMemo(() => getBirdsById().get(HERO_BIRD_ID)?.couleurs_oiseau ?? null, []);
+
   return (
     <View style={[styles.card, { backgroundColor: colors.primary }]}>
-      <Image
-        source={require('@/assets/images/birds/rouge-gorge-familier.png')}
-        style={styles.illustration}
-        resizeMode="contain"
-      />
+      <View style={styles.illustration} pointerEvents="none">
+        <BirdAvatar colors={birdColors} size={110} />
+      </View>
       <Text style={styles.title}>Qui est-ce ?</Text>
       <Text style={styles.text}>Une petite photo suffit.</Text>
 

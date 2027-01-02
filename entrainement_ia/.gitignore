@@ -1,0 +1,8 @@
+# Fichiers lourds ou régénérables par les étapes 1 à 6 (voir README.md)
+data/
+models/
+results/
+runs/
+__pycache__/
+.pytest_cache/
+.venv/

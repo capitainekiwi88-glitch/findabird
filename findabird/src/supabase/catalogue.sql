@@ -752,3 +752,59 @@ on conflict (id_defi) do update set
   famille_defi = excluded.famille_defi,
   objectif_defi = excluded.objectif_defi,
   ordre_defi = excluded.ordre_defi;
+
+drop function if exists public.observations_communaute();
+
+create function public.observations_communaute()
+returns table (
+  id_observation   uuid,
+  id_oiseau        text,
+  date_observation timestamptz,
+  latitude         double precision,
+  longitude        double precision,
+  rayon_m          integer,
+  nom_user         text
+)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select
+    o.id_observation,
+    o.id_oiseau,
+    o.date_observation,
+    round(o.latitude_observation::numeric,  case when coalesce(r.floutage_reglage, true) then 2 else 3 end)::double precision,
+    round(o.longitude_observation::numeric, case when coalesce(r.floutage_reglage, true) then 2 else 3 end)::double precision,
+    case when coalesce(r.floutage_reglage, true) then 700 else 80 end,
+    coalesce(p.nom_user, 'Utilisateur')
+  from public.observation o
+  left join public.reglage r on r.id_user = o.id_user
+  left join public.profil  p on p.id_user = o.id_user
+  where o.id_user <> (select auth.uid())
+    and coalesce(r.partage_reglage, true)
+    and o.latitude_observation  is not null
+    and o.longitude_observation is not null
+  order by o.date_observation desc
+  limit 300
+$$;
+
+revoke all on function public.observations_communaute() from public, anon;
+grant execute on function public.observations_communaute() to authenticated;
+
+create table if not exists public.correction (
+  id_correction    uuid primary key default gen_random_uuid(),
+  id_user          uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  id_oiseau_choisi text not null,          -- l'espèce choisie par l'utilisateur (la bonne)
+  id_oiseau_predit text,                   -- ce que l'IA avait répondu (null si rien)
+  score_predit     real,                   -- sa confiance (0 à 1)
+  chemin_photo     text,                   -- fichier dans le bucket "observations" : <user>/corrections/<id>.jpg
+  date_correction  timestamptz not null default now()
+);
+
+alter table public.correction enable row level security;
+
+drop policy if exists "corrections : chacun les siennes" on public.correction;
+create policy "corrections : chacun les siennes" on public.correction for all to authenticated
+  using (id_user = (select auth.uid()))
+  with check (id_user = (select auth.uid()));

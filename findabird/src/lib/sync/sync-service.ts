@@ -24,6 +24,7 @@ async function chooseStrategy(): Promise<SyncStrategy> {
   if (!network.isConnected) return offline; // pas de réseau
   const userId = await getUserId();
   if (!userId) return offline; // connexion au compte impossible
+  
   return new SupabaseSyncStrategy(supabase, userId);
 }
 
@@ -63,7 +64,7 @@ let askedAgain = false;
 // Sans danger si on l'appelle trop souvent.
 export async function syncNow(): Promise<void> {
   if (running) {
-    askedAgain = true; // une synchronisation est déjà en cours : on en refera une juste après
+    askedAgain = true; // une synchronisation est déjà en cours donc on va refaire une fois qu'elle sera terminée
     return;
   }
   running = true;

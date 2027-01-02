@@ -114,3 +114,16 @@ create policy "chacun ses lignes" on public.observation for all to authenticated
 grant select on public.oiseau, public.badge, public.defi to anon, authenticated;
 grant select, insert, update, delete
   on public.profil, public.reglage, public.observation to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('observations', 'observations', false, 2097152, array['image/jpeg'])
+on conflict (id) do nothing;
+
+-- ---------------------------------------------------------------------------
+-- 5. Enregistrement des photos dans le bucket « observations » : chacun ne voit que ses propres photos.
+-- ---------------------------------------------------------------------------
+
+drop policy if exists "photos : chacun les siennes" on storage.objects;
+create policy "photos : chacun les siennes" on storage.objects for all to authenticated
+  using (bucket_id = 'observations' and (storage.foldername(name))[1] = (select auth.uid())::text)
+  with check (bucket_id = 'observations' and (storage.foldername(name))[1] = (select auth.uid())::text);

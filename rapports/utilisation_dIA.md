@@ -1,4 +1,18 @@
-Résumé des prompts d'utilisation de l'IA
+Tableau d'utilisation de l'IA pour chaque fonctionnalité, dans l'ordre chronologique d'utilisation
+
+| Fonctionnalités et étapes | Pourcentage d'utilisation IA | Détail |
+| --- | --- | --- |
+| Style des pages <br> (Fatih & Mathieu) | 60% | Depuis la maquette, nous avons utilisé l'IA afin d'avoir un style le plus proche de notre maquette, mais avec beaucoup de correction et d'ajustement apporté à la main (IA générative, au fur et à mesure). |
+| Code de l'interface <br> (Fatih & Simon) | 20% | Expo (React Native) permettant de coder une page très simplement, nous avons pu coder aisément, mais nous avons tout de même dû avoir recours parfois pour des bugs incompris ou des éléments un peu plus complexes, qui nécessiteraient de l'entraînement ou de la précision pour mieux coller à notre maquette. |
+| Intégration de l'IA de reconnaissance dans l'app <br> (Simon et Fatih) | 80% | Comme détaillé dans les prompts en dessous, l'intégration de l'IA avec ONNX était une tâche assez complexe lorsque l'on ne dispose pas d'expérience suffisante ; nous avons donc utilisé l'IA pour nous informer et pouvoir adopter des pratiques facilitant notre travail (`export_assets.py`, documentation sur le fonctionnement, ...). |
+| Entraînement de l'IA <br> (Fatih & Simon)| 20% | L'entraînement du modèle, détaillé dans les rapports. |
+| Base de données <br> (Fatih, Simon & Alice) | 10% partie application<br>80% partie "oiseaux" | **Partie application :** l'utilisation principale de la BDD a été réalisée à la main, à l'exception des règles RLS de Supabase, nécessitant une maîtrise approfondie. Nous avons donc eu recours à l'IA pour instaurer ces règles de sécurité d'accès.<br>**Partie "oiseaux" :** les parties de la base de données nécessitant de la traduction en grande quantité ont été réalisées avec l'assistance de l'IA et auraient nécessité une durée beaucoup trop longue à la main, notamment au niveau du formatage (passage de texte au SQL ou JSON). |
+| Autres fonctions courtes <br> (Fatih & Simon)| 10% d'IA - voir plus | Pour les fonctions de reconnaissance, d'affichage, d'intégration des "cards" dans les pages, l'affichage des listes, nous avons procédé de deux manières : la rédaction simple avec une assistance IA face à des bugs et la réutilisation/inspiration d'anciennes applications, d'où l'incertitude sur le pourcentage, car il y a un risque que de l'IA ait été utilisée dans les anciennes apps, même si ça reste très faible. Ex. : page de login, capture des images en direct, enregistrement des données en local, export JSON/CSV, utilisation de la fonction de reconnaissance fournie par l'API Birder, ... |
+| Documentation et rapports <br> (Fatih & Simon) | 0% - 10% | Toutes les rédactions ont été faites à la main, à l'exception du `README.md` qui a nécessité l'intervention de l'IA pour la correction de certains bugs et l'application de certains patchs. |
+|Adaptation des photos <br> (Fatih)|40%| Tout comme certaines fonctions précédemment décrites, les photos enregistrées sont formatées (réduction de la taille) et le code provient d'une autre application utilisant la même mécanique et qui avait impliquée une assistance d'IA, mais elle a été adaptée à la main pour notre application
+|Tests unitaires (Fatih et Simon) | 60% | Afin d'obtenir un data coverage convenable, d'assurer le bon fonctionnement de nos fonctions après les modifications, nous avons fait usage de l'IA pour optimiser nos tests (pour la partie application mais également pour la partie entraînement IA). Nous avons tout de même vérifier que ces tests étaient cohérents avec l'application et qu'il couvrait assez de situation critique
+
+Résumé des prompts d'utilisation de l'IA (parmis les plus importants)
 
 // Utilisé par TOPAL Fatih, le 15/10/2026
 - prompt donné à Claude (Navigateur) - Modèle Sonnet 5.5 Medium : 
@@ -45,7 +59,7 @@ de colorié chaque partie du corps"
 - pouvoir colorié les oiseaux (données en JSON) depuis un petit outil (page html) 
 juste pour voir le rendu en direct des données sur le SVG.
 
-Je veut un code simple et cohérent avec le reste de mon application, 
+Je veux un code simple et cohérent avec le reste de mon application, 
 sans de dépendances à ajouter a mon application en plus?
 
 - réponse (résumé) :
